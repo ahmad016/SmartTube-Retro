@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -40,11 +41,21 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     public ViewHolder onCreateViewHolder(ViewGroup viewGroup) {
         mUnselectedAlpha = viewGroup.getResources()
                 .getFraction(R.fraction.lb_browse_header_unselect_alpha, 1, 1);
+        TypedValue alpha = new TypedValue();
+        if (viewGroup.getContext().getTheme().resolveAttribute(R.attr.sidebarUnselectedAlpha, alpha, true)) {
+            mUnselectedAlpha = alpha.getFloat();
+        }
         LayoutInflater inflater = (LayoutInflater) viewGroup.getContext()
                 .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         mDefaultIcon = new ColorDrawable(ContextCompat.getColor(viewGroup.getContext(), R.color.lb_grey));
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
+        TextView label = view.findViewById(R.id.header_label);
+        TypedValue color = new TypedValue();
+        if (label != null && viewGroup.getContext().getTheme().resolveAttribute(R.attr.sidebarUnselectedAlpha, alpha, true)
+                && viewGroup.getContext().getTheme().resolveAttribute(R.attr.cardDefaultTextColor, color, true)) {
+            label.setTextColor(ContextCompat.getColor(viewGroup.getContext(), color.resourceId));
+        }
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
 
         return new ViewHolder(view);

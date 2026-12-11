@@ -6,6 +6,18 @@
     <attr name="cardDefaultBackground" format="reference"/>
     <attr name="cardSelectedBackground" format="reference"/>
     <attr name="cardProgressStyle" format="reference"/>
+    <attr name="cardDefaultTextColor" format="reference|color"/>
+    <attr name="cardDefaultSubtextColor" format="reference|color"/>
+    <attr name="cardSelectedTextColor" format="reference|color"/>
+    <attr name="cardSelectedSubtextColor" format="reference|color"/>
+    <attr name="auxiliaryOrbColor" format="reference|color"/>
+    <attr name="auxiliaryOrbBrightColor" format="reference|color"/>
+    <attr name="clockShadowColor" format="reference|color"/>
+    <attr name="simpleCardSelectedBackground" format="reference"/>
+    <attr name="sidebarUnselectedAlpha" format="float"/>
+    <attr name="cardSelectedOutline" format="reference"/>
+    <attr name="midnightCardTypography" format="boolean"/>
+    <attr name="playerSuggestionsColor" format="reference|color"/>
     <attr name="appLogo" format="reference"/>
 
     <!-- Increase spacing between items in GridView -->
@@ -26,12 +38,21 @@
 
     <!-- Color scheme: Teal (Default) -->
     <style name="App.Theme.Leanback.Player" parent="Theme.Leanback">
+        <item name="playerSuggestionsColor">#D2000000</item>
         <!-- <item name="android:windowBackground">@null</item> -->
         <!-- NOTE: don't use transparency because the BackgroundManager won't work (BackgroundManager:778) -->
         <item name="android:windowBackground">@android:color/black</item>
         <item name="shelfBackground">@color/shelf_background_dark</item>
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="cardDefaultTextColor">@color/card_default_text</item>
+        <item name="cardDefaultSubtextColor">@color/card_default_text</item>
+        <item name="cardSelectedTextColor">@color/card_selected_text_grey</item>
+        <item name="simpleCardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="cardSelectedSubtextColor">@color/card_selected_text_grey</item>
+        <item name="auxiliaryOrbColor">@color/orb_color</item>
+        <item name="auxiliaryOrbBrightColor">@color/orb_bright_color</item>
+        <item name="clockShadowColor">@color/black</item>
         <item name="cardProgressStyle">?android:attr/progressBarStyleHorizontal</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/fastlane_background</item>
         <item name="itemsVerticalGridStyle">@style/GridViewStyle</item>
@@ -53,6 +74,14 @@
         <item name="shelfBackground">@color/shelf_background_dark</item>
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="cardDefaultTextColor">@color/card_default_text</item>
+        <item name="cardDefaultSubtextColor">@color/card_default_text</item>
+        <item name="cardSelectedTextColor">@color/card_selected_text_grey</item>
+        <item name="simpleCardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="cardSelectedSubtextColor">@color/card_selected_text_grey</item>
+        <item name="auxiliaryOrbColor">@color/orb_color</item>
+        <item name="auxiliaryOrbBrightColor">@color/orb_bright_color</item>
+        <item name="clockShadowColor">@color/black</item>
         <item name="cardProgressStyle">?android:attr/progressBarStyleHorizontal</item>
         <item name="appLogo">@mipmap/app_logo</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/fastlane_background</item>
@@ -248,4 +277,83 @@
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
     </style>
     <!--  End Color scheme: Dark Blue (OLED)  -->
+
+    <!-- Midnight color scheme -->
+    <style name="App.Theme.Midnight.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="cardDefaultTextColor">@color/midnight_primary</item>
+        <item name="cardDefaultSubtextColor">@color/midnight_secondary</item>
+        <item name="cardSelectedTextColor">@color/midnight_primary</item>
+        <item name="simpleCardSelectedBackground">@color/midnight_selected</item>
+        <item name="cardSelectedSubtextColor">@color/midnight_selected_subtext</item>
+        <item name="cardDefaultBackground">@color/midnight_card</item>
+        <item name="cardSelectedBackground">@color/midnight_selected</item>
+        <item name="shelfBackground">@color/midnight_shelf</item>
+        <item name="auxiliaryOrbColor">@color/midnight_orb</item>
+        <item name="auxiliaryOrbBrightColor">@color/midnight_orb</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Midnight</item>
+        <item name="midnightCardTypography">true</item>
+        <item name="cardSelectedOutline">@drawable/midnight_card_outline</item>
+        <item name="android:colorAccent">@color/midnight_accent</item>
+        <item name="android:textColorPrimary">@color/midnight_primary</item>
+        <item name="android:textColorSecondary">@color/midnight_secondary</item>
+        <item name="clockShadowColor">#66000000</item>
+        <item name="android:windowBackground">@color/midnight_shelf</item>
+        <item name="brandColor">@color/midnight_sidebar</item>
+        <item name="brandAccentColor">@color/midnight_accent</item>
+        <item name="defaultSearchColor">@color/midnight_accent</item>
+        <item name="headerStyle">@style/Midnight.SidebarHeader</item>
+        <item name="sidebarUnselectedAlpha">0.6</item>
+        <item name="rowHeaderStyle">@style/Midnight.RowHeader</item>
+        <item name="rowHeaderDescriptionStyle">@style/Midnight.RowDescription</item>
+    </style>
+    <style name="App.Theme.Midnight.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="cardDefaultTextColor">@color/midnight_primary</item>
+        <item name="cardDefaultSubtextColor">@color/midnight_secondary</item>
+        <item name="cardSelectedTextColor">@color/midnight_primary</item>
+        <item name="simpleCardSelectedBackground">@color/midnight_selected</item>
+        <item name="cardSelectedSubtextColor">@color/midnight_selected_subtext</item>
+        <item name="cardDefaultBackground">@color/midnight_card</item>
+        <item name="cardSelectedBackground">@color/midnight_selected</item>
+        <item name="shelfBackground">@color/midnight_shelf</item>
+        <item name="auxiliaryOrbColor">@color/midnight_orb</item>
+        <item name="auxiliaryOrbBrightColor">@color/midnight_orb</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Midnight</item>
+        <item name="midnightCardTypography">true</item>
+        <item name="cardSelectedOutline">@drawable/midnight_card_outline</item>
+        <item name="android:colorAccent">@color/midnight_accent</item>
+        <item name="android:textColorPrimary">@color/midnight_primary</item>
+        <item name="android:textColorSecondary">@color/midnight_secondary</item>
+        <item name="clockShadowColor">#66000000</item>
+        <item name="playbackProgressPrimaryColor">@color/midnight_accent</item>
+        <item name="playbackProgressSecondaryColor">@color/midnight_progress_secondary</item>
+        <item name="playbackControlsIconHighlightColor">@color/midnight_accent</item>
+        <item name="playerSuggestionsColor">@color/midnight_suggestions</item>
+        <item name="rowHeaderStyle">@style/Midnight.RowHeader</item>
+        <item name="rowHeaderDescriptionStyle">@style/Midnight.RowDescription</item>
+    </style>
+    <style name="App.Theme.Midnight.Preferences" parent="App.Theme.DarkGrey.Preferences">
+        <item name="android:colorPrimary">@color/midnight_sidebar</item>
+        <item name="android:colorAccent">@color/midnight_accent</item>
+        <item name="android:textColorPrimary">@color/midnight_primary</item>
+        <item name="android:textColorSecondary">@color/midnight_secondary</item>
+    </style>
+    <style name="App.Theme.Midnight.GuidedStep" parent="App.Theme.DarkGrey.GuidedStep">
+        <item name="android:windowBackground">@color/midnight_shelf</item>
+        <item name="shelfBackground">@color/midnight_shelf</item>
+        <item name="android:colorAccent">@color/midnight_accent</item>
+    </style>
+    <style name="ProgressBarHorizontal.Midnight" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_midnight</item>
+    </style>
+    <style name="Midnight.SidebarHeader" parent="Widget.Leanback.Header">
+        <item name="android:textColor">@color/midnight_primary</item>
+    </style>
+    <style name="Midnight.RowHeader" parent="Widget.Leanback.Row.Header">
+        <item name="android:textColor">@color/midnight_header</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="Midnight.RowDescription" parent="Widget.Leanback.Row.Header.Description">
+        <item name="android:textColor">@color/midnight_header_description</item>
+    </style>
 </resources>

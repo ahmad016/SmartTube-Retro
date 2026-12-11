@@ -68,4 +68,18 @@
     <color name="lb_speech_orb_not_recording">@color/orb_color</color>
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
+    <!-- Midnight color scheme -->
+    <color name="midnight_shelf">#0E1014</color>
+    <color name="midnight_sidebar">#14171C</color>
+    <color name="midnight_card">#1A1D23</color>
+    <color name="midnight_selected">#262B33</color>
+    <color name="midnight_primary">#F1F3F5</color>
+    <color name="midnight_secondary">#9BA3AE</color>
+    <color name="midnight_selected_subtext">#C8CDD4</color>
+    <color name="midnight_accent">#F23A3F</color>
+    <color name="midnight_progress_secondary">#7A2A2D</color>
+    <color name="midnight_orb">#22262D</color>
+    <color name="midnight_suggestions">#E60E1014</color>
+    <color name="midnight_header">#E8EAED</color>
+    <color name="midnight_header_description">#8A9099</color>
 </resources>

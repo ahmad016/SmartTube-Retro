@@ -3,6 +3,9 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Typeface;
+import android.util.TypedValue;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
@@ -39,6 +42,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mDefaultTextColor = -1;
     private int mSelectedBackgroundColor = -1;
     private int mSelectedTextColor = -1;
+    private int mDefaultSubtextColor;
+    private int mSelectedSubtextColor;
     private int mCardPreviewType;
     private int mThumbQuality;
     private int mWidth;
@@ -51,11 +56,14 @@ public class VideoCardPresenter extends LongClickPresenter {
         mDefaultBackgroundColor =
             ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultBackground));
         mDefaultTextColor =
-                ContextCompat.getColor(context, R.color.card_default_text);
+                ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultTextColor));
         mSelectedBackgroundColor =
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
         mSelectedTextColor =
-                ContextCompat.getColor(context, R.color.card_selected_text_grey);
+                ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedTextColor));
+
+        mDefaultSubtextColor = ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultSubtextColor));
+        mSelectedSubtextColor = ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedSubtextColor));
 
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
@@ -67,15 +75,45 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         updateDimensions(context);
 
+        int outlineRes = Helpers.getThemeAttr(context, R.attr.cardSelectedOutline);
+        final Drawable selectedOutline = outlineRes != 0 ? ContextCompat.getDrawable(context, outlineRes) : null;
         ComplexImageCardView cardView = new ComplexImageCardView(context) {
+            // Draw above the card content without replacing Leanback's focus overlay.
+            @Override
+            protected void dispatchDraw(Canvas canvas) {
+                super.dispatchDraw(canvas);
+                if (selectedOutline != null && isSelected()) {
+                    selectedOutline.setBounds(0, 0, getWidth(), getHeight());
+                    selectedOutline.draw(canvas);
+                }
+            }
+
             @Override
             public void setSelected(boolean selected) {
                 updateCardBackgroundColor(this, selected);
                 super.setSelected(selected);
+                if (selectedOutline != null) {
+                    invalidate();
+                }
             }
         };
 
-        cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
+        TypedValue typography = new TypedValue();
+        boolean midnight = context.getTheme().resolveAttribute(R.attr.midnightCardTypography, typography, true)
+                && typography.data != 0;
+        cardView.setTitleLinesNum(midnight || isCardMultilineTitleEnabled ? 2 : 1);
+        if (midnight) {
+            TextView title = cardView.findViewById(R.id.title_text);
+            TextView subtitle = cardView.findViewById(R.id.content_text);
+            if (title != null) {
+                title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            }
+            if (subtitle != null) {
+                subtitle.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+                subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            }
+        }
         cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
         cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled);
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
@@ -112,7 +150,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
         TextView contentText = view.findViewById(R.id.content_text);
         if (contentText != null) {
-            contentText.setTextColor(textColor);
+            contentText.setTextColor(selected ? mSelectedSubtextColor : mDefaultSubtextColor);
         }
     }
 
