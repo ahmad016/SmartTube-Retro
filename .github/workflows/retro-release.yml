@@ -1,0 +1,158 @@
+name: Retro - sync upstream, build, release
+
+# Daily: if the original SmartTube (yuliskov/SmartTube) has released a new
+# version, merge it under our interface changes, build a signed APK and publish
+# it. The app on the TV then shows "Update available".
+# Also runs on pushes to `retro` (our own changes) and on manual dispatch.
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+  push:
+    branches: [ retro ]
+    paths-ignore: [ '**.md' ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: retro-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout retro branch
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: retro
+          fetch-depth: 0
+
+      - name: Merge new upstream release (if any)
+        id: sync
+        run: |
+          set -euo pipefail
+          git config user.name "SmartTube Retro bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/yuliskov/SmartTube.git
+          git fetch --no-tags upstream master
+
+          vcode() { grep -m1 -o 'versionCode [0-9]\+' | awk '{print $2}'; }
+          UP=$(git show upstream/master:smarttubetv/build.gradle | vcode)
+          OURS=$(vcode < smarttubetv/build.gradle)
+          echo "Upstream versionCode: $UP, ours: $OURS"
+          OLD_HEAD=$(git rev-parse HEAD)
+
+          if [ "$UP" -gt "$OURS" ]; then
+            if ! git merge --no-edit -m "Merge upstream SmartTube release (versionCode $UP)" upstream/master; then
+              echo "### Merge conflict" >> "$GITHUB_STEP_SUMMARY"
+              git diff --name-only --diff-filter=U | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+              git merge --abort || true
+              echo "::error::Upstream release (versionCode $UP) conflicts with our interface changes. Nothing was published; the TV keeps the last good version. Resolve the merge locally (see MY_CHANGES.md / retro/README.md) and push to retro."
+              exit 1
+            fi
+            git log --no-merges --format='%s' "$OLD_HEAD..upstream/master" | head -15 > changelog.txt
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" != "schedule" ]; then
+            git log --no-merges --format='%s' -10 HEAD > changelog.txt
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No new upstream release. Nothing to do."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout submodules
+        if: steps.sync.outputs.build == 'true'
+        run: git submodule update --init --recursive
+
+      - name: Set up JDK 17
+        if: steps.sync.outputs.build == 'true'
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Version and identity
+        if: steps.sync.outputs.build == 'true'
+        id: ver
+        run: |
+          set -euo pipefail
+          BASE_CODE=$(grep -m1 -o 'versionCode [0-9]\+' smarttubetv/build.gradle | awk '{print $2}')
+          BASE_NAME=$(grep -m1 -o 'versionName "[^"]*"' smarttubetv/build.gradle | cut -d'"' -f2)
+          # Always increasing: upstream code scaled up, plus this workflow's run number.
+          CODE=$(( BASE_CODE * 10000 + GITHUB_RUN_NUMBER % 10000 ))
+          NAME="${BASE_NAME}-retro.${GITHUB_RUN_NUMBER}"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          bash retro/apply-retro-config.sh "$CODE" "$NAME"
+
+      - name: Signing
+        if: steps.sync.outputs.build == 'true'
+        env:
+          KS_B64: ${{ secrets.RETRO_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.RETRO_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KS_B64:-}" ] && [ -n "${KS_PASS:-}" ]; then
+            echo "$KS_B64" | base64 --decode > "$RUNNER_TEMP/retro.jks"
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=retro\n' "$KS_PASS" "$KS_PASS" > keystore.properties
+          elif [ -f retro/signing/retro.jks ] && [ -f retro/signing/retro.properties ]; then
+            cp retro/signing/retro.jks "$RUNNER_TEMP/retro.jks"
+            cp retro/signing/retro.properties keystore.properties
+          else
+            echo "::error::No signing key found (secrets RETRO_KEYSTORE_BASE64/RETRO_KEYSTORE_PASSWORD or retro/signing/)."
+            exit 1
+          fi
+          echo "storeFile=$RUNNER_TEMP/retro.jks" >> keystore.properties
+
+      - name: Build
+        if: steps.sync.outputs.build == 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleStstableRelease
+
+      - name: Collect APKs and update manifest
+        if: steps.sync.outputs.build == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for arch in arm64-v8a armeabi-v7a x86 universal; do
+            f=$(ls smarttubetv/build/outputs/apk/ststable/release/*_"$arch".apk)
+            cp "$f" "out/smarttube_retro_${arch}.apk"
+          done
+          python3 retro/make-update-json.py "${{ steps.ver.outputs.name }}" "${{ steps.ver.outputs.code }}" changelog.txt out/smarttube_retro.json
+          ls -la out
+
+      - name: Push upstream merge to retro
+        if: steps.sync.outputs.build == 'true' && steps.sync.outputs.merged == 'true'
+        run: |
+          # Undo build-time edits before pushing; only the merge commit is pushed.
+          git checkout -- . && git clean -fd -e out -e changelog.txt
+          git push origin HEAD:retro
+
+      - name: Publish releases
+        if: steps.sync.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NAME="${{ steps.ver.outputs.name }}"
+          SHA=$(git rev-parse HEAD)
+          {
+            echo "SmartTube Retro $NAME"
+            echo
+            echo "Changes:"
+            sed 's/^/- /' changelog.txt
+          } > notes.md
+
+          # Versioned release (history / manual rollback).
+          gh release create "v$NAME" out/* --target "$SHA" --title "SmartTube Retro $NAME" --notes-file notes.md --latest=false
+
+          # Fixed 'latest' release that the app's updater reads.
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest out/* --target "$SHA" --title "Latest (SmartTube Retro $NAME)" --notes-file notes.md --latest
