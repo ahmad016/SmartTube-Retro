@@ -139,6 +139,8 @@ jobs:
         if: steps.sync.outputs.build == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          # This repo is a fork: without this, gh targets the parent (yuliskov/SmartTube).
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           NAME="${{ steps.ver.outputs.name }}"
