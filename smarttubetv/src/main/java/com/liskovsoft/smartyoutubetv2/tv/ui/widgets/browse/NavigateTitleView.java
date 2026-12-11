@@ -224,7 +224,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     }
 
     private boolean isCinemaBrowse() {
-        return MainUIData.instance(getContext()).isCinemaLayoutEnabled()
+        return MainUIData.instance(getContext()).isModernRailEnabled()
                 && getContext() instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
     }
 

@@ -235,7 +235,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void initPinnedSections() {
         mSections.clear();
-        if (getMainUIData().isCinemaLayoutEnabled()) {
+        if (getMainUIData().isModernRailEnabled()) {
             mSections.add(new BrowseSection(CINEMA_SEARCH_SECTION, getContext().getString(R.string.settings_search),
                     BrowseSection.TYPE_SETTINGS_GRID, R.drawable.action_search));
         }

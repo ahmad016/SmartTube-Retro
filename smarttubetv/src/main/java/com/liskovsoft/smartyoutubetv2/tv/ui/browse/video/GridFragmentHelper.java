@@ -112,7 +112,7 @@ public class GridFragmentHelper {
         float cardWidthPx = cinemaDimension(context, cardWidthResId) * cardScale;
         float cardHeightPx = cinemaDimension(context, cardHeightResId) * cardScale;
 
-        if (MainUIData.instance(context).isCinemaLayoutEnabled() &&
+        if (MainUIData.instance(context).isModernRailEnabled() &&
                 (cardWidthResId == R.dimen.card_width || cardWidthResId == R.dimen.shorts_card_width)) {
             return new Pair<>((int) cardWidthPx, (int) cardHeightPx);
         }
@@ -133,6 +133,13 @@ public class GridFragmentHelper {
     }
 
     private static float cinemaDimension(Context context, int id) {
+        if (MainUIData.instance(context).isFamiliarLayoutEnabled()) {
+            float density = context.getResources().getDisplayMetrics().density;
+            if (id == R.dimen.card_width) return 232 * density;
+            if (id == R.dimen.card_height) return 131 * density;
+            if (id == R.dimen.shorts_card_width) return 132 * density;
+            if (id == R.dimen.shorts_card_height) return 235 * density;
+        }
         if (MainUIData.instance(context).isCinemaLayoutEnabled()) {
             float density = context.getResources().getDisplayMetrics().density;
             if (id == R.dimen.card_width) return 260 * density;

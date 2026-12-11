@@ -438,4 +438,86 @@
     <style name="ProgressBarHorizontal.Cinema" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_cinema</item>
     </style>
+    <style name="App.Theme.Familiar.Browse" parent="App.Theme.Midnight.Browse">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/familiar_secondary</item>
+        <item name="android:windowBackground">@color/familiar_background</item>
+        <item name="shelfBackground">@color/familiar_background</item>
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+        <item name="cardDefaultTextColor">@color/familiar_title</item>
+        <item name="cardSelectedTextColor">@color/white</item>
+        <item name="cardDefaultSubtextColor">@color/familiar_secondary</item>
+        <item name="cardSelectedSubtextColor">@color/familiar_secondary</item>
+        <item name="cardSelectedOutline">@drawable/familiar_card_outline</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Familiar</item>
+        <item name="itemsVerticalGridStyle">@style/Familiar.Grid</item>
+        <item name="rowHorizontalGridStyle">@style/Familiar.Row</item>
+        <item name="rowHeaderStyle">@style/Familiar.RowHeader</item>
+        <item name="simpleCardSelectedBackground">@color/familiar_surface</item>
+        <item name="brandColor">@color/familiar_background</item>
+        <item name="brandAccentColor">@color/familiar_red</item>
+        <item name="defaultSearchColor">@color/white</item>
+        <item name="sidebarUnselectedAlpha">0.8</item>
+        <item name="browseRowsMarginStart">260dp</item>
+        <item name="browseRowsMarginTop">48dp</item>
+    </style>
+    <style name="App.Theme.Familiar.Player" parent="App.Theme.Midnight.Player">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/familiar_secondary</item>
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+        <item name="cardDefaultTextColor">@color/familiar_title</item>
+        <item name="cardSelectedTextColor">@color/white</item>
+        <item name="cardDefaultSubtextColor">@color/familiar_secondary</item>
+        <item name="cardSelectedSubtextColor">@color/familiar_secondary</item>
+        <item name="cardSelectedOutline">@drawable/familiar_card_outline</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Familiar</item>
+        <item name="itemsVerticalGridStyle">@style/Familiar.Grid</item>
+        <item name="rowHorizontalGridStyle">@style/Familiar.Row</item>
+        <item name="rowHeaderStyle">@style/Familiar.RowHeader</item>
+        <item name="simpleCardSelectedBackground">@color/familiar_surface</item>
+        <item name="playbackProgressPrimaryColor">@color/familiar_red</item>
+        <item name="playbackProgressSecondaryColor">@color/familiar_buffer</item>
+        <item name="playbackControlsIconHighlightColor">@color/white</item>
+        <item name="playerSuggestionsColor">#CC141414</item>
+    </style>
+    <style name="App.Theme.Familiar.Preferences" parent="App.Theme.Midnight.Preferences">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/familiar_secondary</item>
+        <item name="android:windowBackground">@color/familiar_surface</item>
+        <item name="shelfBackground">@color/familiar_surface</item>
+    </style>
+    <style name="App.Theme.Familiar.GuidedStep" parent="App.Theme.Midnight.GuidedStep">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/familiar_secondary</item>
+        <item name="android:windowBackground">@color/familiar_surface</item>
+        <item name="shelfBackground">@color/familiar_surface</item>
+    </style>
+    <style name="Familiar.Grid" parent="GridViewStyle">
+        <item name="android:horizontalSpacing">18dp</item>
+        <item name="android:verticalSpacing">18dp</item>
+    </style>
+    <style name="Familiar.Row" parent="RowViewStyle">
+        <item name="android:horizontalSpacing">18dp</item>
+    </style>
+    <style name="Familiar.RowHeader" parent="Midnight.RowHeader">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/familiar_title</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+    <style name="ProgressBarHorizontal.Familiar" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_familiar</item>
+    </style>
 </resources>

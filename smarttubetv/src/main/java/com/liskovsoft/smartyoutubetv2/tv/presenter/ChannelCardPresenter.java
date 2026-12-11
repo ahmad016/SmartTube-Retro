@@ -69,7 +69,29 @@ public class ChannelCardPresenter extends LongClickPresenter {
             ViewUtil.setTextScrollSpeed(textView, getCardTextScrollSpeed(context));
         }
 
+        boolean familiar = MainUIData.instance(context).isFamiliarLayoutEnabled();
+        ImageView avatar = container.findViewById(R.id.channel_image);
+        if (familiar && VERSION.SDK_INT >= 21) {
+            int size = Math.round(58 * context.getResources().getDisplayMetrics().density);
+            avatar.getLayoutParams().width = size;
+            avatar.getLayoutParams().height = size;
+            avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            avatar.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setOval(0, 0, view.getWidth(), view.getHeight());
+                }
+            });
+            avatar.setClipToOutline(true);
+        }
         container.setOnFocusChangeListener((v, hasFocus) -> {
+            if (familiar && VERSION.SDK_INT >= 23) {
+                android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+                ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                ring.setColor(android.graphics.Color.TRANSPARENT);
+                ring.setStroke(Math.round(3 * context.getResources().getDisplayMetrics().density),
+                        hasFocus ? android.graphics.Color.WHITE : android.graphics.Color.TRANSPARENT);
+                avatar.setForeground(ring);
+            }
             int backgroundColor = hasFocus ? mSelectedBackgroundColor :
                     textView.getTag(R.id.channel_new_content) != null ? mNewContentBackgroundColor : mDefaultBackgroundColor;
             int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;

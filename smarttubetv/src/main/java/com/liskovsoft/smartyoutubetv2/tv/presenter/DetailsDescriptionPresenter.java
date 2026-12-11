@@ -27,6 +27,13 @@ public class DetailsDescriptionPresenter extends AbstractDetailsDescriptionPrese
         Video video = (Video) item;
 
         if (video != null) {
+            if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(viewHolder.view.getContext()).isFamiliarLayoutEnabled()) {
+                viewHolder.getTitle().setTextSize(24);
+                viewHolder.getTitle().setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+                viewHolder.getTitle().setTextColor(0xFFFFFFFF);
+                viewHolder.getSubtitle().setTextSize(16);
+                viewHolder.getSubtitle().setTextColor(0xFFAAAAAA);
+            }
             viewHolder.getTitle().setText(video.getTitle());
             viewHolder.getSubtitle().setText(video.getAuthor());
             viewHolder.getBody().setText(video.getSecondTitle());

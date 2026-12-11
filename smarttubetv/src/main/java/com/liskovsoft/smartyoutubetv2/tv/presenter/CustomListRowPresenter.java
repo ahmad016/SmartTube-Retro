@@ -7,6 +7,14 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class CustomListRowPresenter extends ListRowPresenter {
+    @Override
+    protected androidx.leanback.widget.RowPresenter.ViewHolder createRowViewHolder(android.view.ViewGroup parent) {
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(parent.getContext()).isFamiliarLayoutEnabled()) {
+            setShadowEnabled(false);
+        }
+        return super.createRowViewHolder(parent);
+    }
+
     public CustomListRowPresenter() {
         super(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
         setSelectEffectEnabled(ViewUtil.ROW_SELECT_EFFECT_ENABLED);

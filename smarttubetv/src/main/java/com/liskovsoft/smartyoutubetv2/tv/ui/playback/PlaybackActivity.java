@@ -49,7 +49,8 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @Override
     protected void initTheme() {
-        int playerThemeResId = MainUIData.instance(this).isCinemaLayoutEnabled()
+        int playerThemeResId = MainUIData.instance(this).isFamiliarLayoutEnabled() ? R.style.App_Theme_Familiar_Player
+                : MainUIData.instance(this).isCinemaLayoutEnabled()
                 ? R.style.App_Theme_Cinema_Player : MainUIData.instance(this).getColorScheme().playerThemeResId;
         if (playerThemeResId > 0) {
             setTheme(playerThemeResId);

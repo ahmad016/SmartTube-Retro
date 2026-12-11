@@ -59,7 +59,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
                 && viewGroup.getContext().getTheme().resolveAttribute(R.attr.cardDefaultTextColor, color, true)) {
             label.setTextColor(ContextCompat.getColor(viewGroup.getContext(), color.resourceId));
         }
-        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(view.getContext()).isCinemaLayoutEnabled()) {
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(view.getContext()).isModernRailEnabled()) {
             float density = view.getResources().getDisplayMetrics().density;
             view.setLayoutParams(new FrameLayout.LayoutParams(Math.round(260 * density),
                     ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -69,7 +69,9 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
             icon.getLayoutParams().width = (int)(28 * density);
             icon.getLayoutParams().height = (int)(28 * density);
             label.setTextSize(18);
-            label.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(view.getContext(), R.font.manrope_medium));
+            label.setTypeface(com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(view.getContext()).isFamiliarLayoutEnabled()
+                    ? android.graphics.Typeface.create("sans-serif-medium", 0)
+                    : androidx.core.content.res.ResourcesCompat.getFont(view.getContext(), R.font.manrope_medium));
             ViewGroup.MarginLayoutParams labelParams = (ViewGroup.MarginLayoutParams) label.getLayoutParams();
             labelParams.setMarginStart(Math.round(30 * density));
             label.setLayoutParams(labelParams);
@@ -78,6 +80,16 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         }
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
 
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(view.getContext()).isFamiliarLayoutEnabled()) {
+            view.setOnFocusChangeListener((v, focused) -> v.post(() -> {
+                if (!(v.getParent() instanceof View)) return;
+                View item = (View) v.getParent();
+                if (!(item.getParent() instanceof androidx.leanback.widget.VerticalGridView)) return;
+                androidx.leanback.widget.VerticalGridView grid = (androidx.leanback.widget.VerticalGridView) item.getParent();
+                boolean collapsed = grid.getParent() instanceof View && ((View) grid.getParent()).getWidth() < grid.getWidth();
+                applyCinemaSelection(v, grid.getChildAdapterPosition(item) == grid.getSelectedPosition(), mIconUrl == null, collapsed);
+            }));
+        }
         return new ViewHolder(view);
     }
 
@@ -105,7 +117,10 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
                 //ViewUtil.makeMonochrome(iconView);
             } else {
-                Drawable icon = mResId > 0 ? ContextCompat.getDrawable(rootView.getContext(), mResId) : mDefaultIcon;
+                int iconRes = mResId;
+                if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(rootView.getContext()).isFamiliarLayoutEnabled()
+                        && iconRes == R.drawable.icon_shorts) iconRes = R.drawable.familiar_vertical_video;
+                Drawable icon = iconRes > 0 ? ContextCompat.getDrawable(rootView.getContext(), iconRes) : mDefaultIcon;
                 iconView.setImageDrawable(icon);
             }
         }
@@ -125,7 +140,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     // mUnselectAlpha, and also assumes the xml inflation will return a RowHeaderView.
     @Override
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
-        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(holder.view.getContext()).isCinemaLayoutEnabled()) {
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(holder.view.getContext()).isModernRailEnabled()) {
             boolean selected = holder.getSelectLevel() > 0.5f;
             View item = holder.view.getParent() instanceof View ? (View) holder.view.getParent() : holder.view;
             boolean collapsed = false;
@@ -146,7 +161,9 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     public static void applyCinemaSelection(View header, boolean selected, boolean tintIcon, boolean collapsed) {
         float density = header.getResources().getDisplayMetrics().density;
         GradientDrawable pill = new GradientDrawable();
-        pill.setColor(selected ? 0x26FFFFFF : android.graphics.Color.TRANSPARENT);
+        boolean familiar = com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(header.getContext()).isFamiliarLayoutEnabled();
+        boolean focused = selected && header.hasFocus();
+        pill.setColor(familiar ? (focused && !collapsed ? 0xFFF4F4F4 : 0x00000000) : selected ? 0x26FFFFFF : android.graphics.Color.TRANSPARENT);
         pill.setCornerRadius(100 * density);
         // The icon begins at 30dp, leaving 12dp between it and the inset pill.
         int left = header.getPaddingLeft();
@@ -157,6 +174,13 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
                 Math.round((collapsed ? 190 : 12) * density), 0));
         header.setPadding(left, top, right, bottom);
         ImageView icon = header.findViewById(R.id.header_icon);
+        if (familiar) {
+            TextView label = header.findViewById(R.id.header_label);
+            label.setTextColor(focused && !collapsed ? 0xFF141414 : 0xFFF4F4F4);
+            if (tintIcon) icon.setColorFilter(focused && !collapsed ? 0xFF141414 : selected ? 0xFFFFFFFF : 0xFFAAAAAA);
+            header.setAlpha(1);
+            return;
+        }
         if (selected && tintIcon) icon.setColorFilter(0xFFFF6B4A);
         else icon.clearColorFilter();
         header.setAlpha(selected ? 1 : 0.55f);

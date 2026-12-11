@@ -89,4 +89,10 @@
     <color name="cinema_muted">#8E97A4</color>
     <color name="cinema_title">#D6DCE4</color>
     <color name="cinema_progress_secondary">#66FF6B4A</color>
+    <color name="familiar_red">#EF3030</color>
+    <color name="familiar_background">#141414</color>
+    <color name="familiar_surface">#242424</color>
+    <color name="familiar_title">#F4F4F4</color>
+    <color name="familiar_secondary">#AAAAAA</color>
+    <color name="familiar_buffer">#66FFFFFF</color>
 </resources>

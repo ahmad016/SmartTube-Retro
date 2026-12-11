@@ -95,7 +95,21 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         public ViewHolder onCreateViewHolder(ViewGroup parent) {
             View v = LayoutInflater.from(parent.getContext())
                     .inflate(mLayoutResourceId, parent, false);
-            return new ActionViewHolder(v);
+            ActionViewHolder holder = new ActionViewHolder(v);
+            if (android.os.Build.VERSION.SDK_INT >= 21 && com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(parent.getContext()).isFamiliarLayoutEnabled()) {
+                android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+                circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                circle.setColor(0xFFF4F4F4);
+                android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+                bg.addState(new int[]{android.R.attr.state_focused}, circle);
+                bg.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(0x00000000));
+                holder.mFocusableView.setBackground(bg);
+                holder.mIcon.setDuplicateParentStateEnabled(true);
+                holder.mIcon.setImageTintList(new android.content.res.ColorStateList(
+                        new int[][]{new int[]{android.R.attr.state_focused}, new int[]{}},
+                        new int[]{0xFF141414, 0xFFFFFFFF}));
+            }
+            return holder;
         }
 
         // Used inside: com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.ViewHolder.bindControlToAction()

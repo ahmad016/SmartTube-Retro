@@ -764,5 +764,8 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
-    <string name="cinema_layout">Cinema layout</string>
+    <string name="layout_style">Layout style</string>
+    <string name="layout_familiar">Familiar</string>
+    <string name="layout_cinema">Cinema</string>
+    <string name="layout_classic">Classic SmartTube</string>
 </resources>

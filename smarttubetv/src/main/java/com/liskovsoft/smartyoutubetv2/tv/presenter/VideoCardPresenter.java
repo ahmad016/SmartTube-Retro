@@ -74,6 +74,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         float cardTextScrollSpeed = getCardTextScrollSpeed(context);
 
         boolean cinema = MainUIData.instance(context).isCinemaLayoutEnabled();
+        boolean familiar = MainUIData.instance(context).isFamiliarLayoutEnabled();
         updateDimensions(context);
 
         int outlineRes = Helpers.getThemeAttr(context, R.attr.cardSelectedOutline);
@@ -84,7 +85,7 @@ public class VideoCardPresenter extends LongClickPresenter {
             protected void dispatchDraw(Canvas canvas) {
                 super.dispatchDraw(canvas);
                 if (selectedOutline != null && isSelected()) {
-                    selectedOutline.setBounds(0, 0, getWidth(), cinema ? mHeight : getHeight());
+                    selectedOutline.setBounds(0, 0, getWidth(), (cinema || familiar) ? mHeight : getHeight());
                     selectedOutline.draw(canvas);
                 }
             }
@@ -102,8 +103,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         TypedValue typography = new TypedValue();
         boolean midnight = context.getTheme().resolveAttribute(R.attr.midnightCardTypography, typography, true)
                 && typography.data != 0;
-        cardView.setTitleLinesNum(cinema ? 1 : midnight || isCardMultilineTitleEnabled ? 2 : 1);
-        if (midnight) {
+        cardView.setTitleLinesNum(cinema ? 1 : familiar || midnight || isCardMultilineTitleEnabled ? 2 : 1);
+        if (midnight || familiar) {
             TextView title = cardView.findViewById(R.id.title_text);
             TextView subtitle = cardView.findViewById(R.id.content_text);
             if (title != null) {
@@ -115,21 +116,21 @@ public class VideoCardPresenter extends LongClickPresenter {
                 subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             }
         }
-        if (cinema) {
+        if (cinema || familiar) {
             TextView title = cardView.findViewById(R.id.title_text);
-            title.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context, R.font.manrope_medium));
-            title.setTextSize(14);
+            if (cinema) title.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context, R.font.manrope_medium));
+            title.setTextSize(familiar ? 15 : 14);
             View image = cardView.findViewById(R.id.main_image_wrapper);
             if (VERSION.SDK_INT >= 21) {
                 android.graphics.drawable.GradientDrawable rounded = new android.graphics.drawable.GradientDrawable();
                 rounded.setColor(android.graphics.Color.BLACK);
-                rounded.setCornerRadius(16 * context.getResources().getDisplayMetrics().density);
+                rounded.setCornerRadius((familiar ? 10 : 16) * context.getResources().getDisplayMetrics().density);
                 image.setBackground(rounded);
                 image.setClipToOutline(true);
             }
         }
-        cardView.setContentLinesNum(cinema ? 1 : isCardMultilineSubtitleEnabled ? 2 : 1);
-        cardView.enableTextAutoScroll(!cinema && isCardTextAutoScrollEnabled);
+        cardView.setContentLinesNum(cinema ? 1 : familiar || isCardMultilineSubtitleEnabled ? 2 : 1);
+        cardView.enableTextAutoScroll(!cinema && !familiar && isCardTextAutoScrollEnabled);
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
         cardView.setFocusable(true);
         cardView.setFocusableInTouchMode(true);
@@ -178,7 +179,22 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        CharSequence subtitle = video.getSecondTitle();
+        if (MainUIData.instance(context).isFamiliarLayoutEnabled()) {
+            subtitle = video.getSecondTitleFull();
+            if (subtitle != null) {
+                String[] parts = subtitle.toString().split("•");
+                StringBuilder metadata = new StringBuilder();
+                for (String part : parts) {
+                    String value = part.trim();
+                    if (value.isEmpty() || value.startsWith("@")) continue;
+                    if (metadata.length() > 0) metadata.append(metadata.indexOf("\n") < 0 ? "\n" : " • ");
+                    metadata.append(value);
+                }
+                if (metadata.length() > 0) subtitle = metadata;
+            }
+        }
+        cardView.setContentText(subtitle);
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(
@@ -190,11 +206,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
                 ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
 
-        if (MainUIData.instance(context).isCinemaLayoutEnabled()) {
+        if (MainUIData.instance(context).isModernRailEnabled()) {
             TextView badge = cardView.findViewById(R.id.extra_text_badge);
             android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
-            pill.setColor(0xCC000000);
-            pill.setCornerRadius(20 * context.getResources().getDisplayMetrics().density);
+            pill.setColor(video.isLive && MainUIData.instance(context).isFamiliarLayoutEnabled() ? 0xFFCC2525 : 0xCC000000);
+            pill.setCornerRadius((MainUIData.instance(context).isFamiliarLayoutEnabled() ? 5 : 20) * context.getResources().getDisplayMetrics().density);
             badge.setBackground(pill);
             badge.setTextSize(12);
         }

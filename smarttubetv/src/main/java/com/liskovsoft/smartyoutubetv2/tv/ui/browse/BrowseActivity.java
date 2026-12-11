@@ -23,7 +23,8 @@ public class BrowseActivity extends LeanbackActivity {
 
     @Override
     protected void initTheme() {
-        int browseThemeResId = MainUIData.instance(this).isCinemaLayoutEnabled()
+        int browseThemeResId = MainUIData.instance(this).isFamiliarLayoutEnabled() ? R.style.App_Theme_Familiar_Browse
+                : MainUIData.instance(this).isCinemaLayoutEnabled()
                 ? R.style.App_Theme_Cinema_Browse : MainUIData.instance(this).getColorScheme().browseThemeResId;
         if (browseThemeResId > 0) {
             setTheme(browseThemeResId);

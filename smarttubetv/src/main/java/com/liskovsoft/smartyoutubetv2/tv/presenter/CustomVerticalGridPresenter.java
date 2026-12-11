@@ -26,6 +26,9 @@ public class CustomVerticalGridPresenter extends VerticalGridPresenter {
      */
     @Override
     protected ViewHolder createGridViewHolder(ViewGroup parent) {
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(parent.getContext()).isFamiliarLayoutEnabled()) {
+            setShadowEnabled(false);
+        }
         if (mLayoutResId > 0 && mRootResId > 0) {
             View root = LayoutInflater.from(parent.getContext()).inflate(
                     mLayoutResId, parent, false);

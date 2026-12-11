@@ -97,3 +97,45 @@ emulator-5554, preserving app data. Relaunched and navigated with the D-pad.
 Visually inspected the expanded and collapsed rail, the Top 20 Music Videos
 backdrop, and the corrected Shakira metadata. No SmartTube crashes appeared
 in logcat and the same process remained alive throughout navigation.
+
+# Personal SmartTube customizations: Familiar
+
+Main UI now offers **Layout style**: Familiar (fresh-install default), Cinema,
+and Classic SmartTube. The new integer is appended at profile-data index 25;
+an explicitly saved legacy Cinema=true at index 24 migrates to Cinema when
+the integer is absent. Cinema's existing hero/backdrop remains Cinema-only.
+Classic returns to the existing non-Cinema layout and selected color scheme
+(including the previously added Midnight option).
+
+- MainUIData, MainUISettingsPresenter and strings: layout choice and migration.
+- BrowseActivity, BrowseFragment, BrowsePresenter, BrowseSupportFragment,
+  NavigateTitleView and IconHeaderItemPresenter: solid charcoal browse canvas,
+  small clock, hidden top bar branding/orbs, 82dp collapsed rail and 260dp
+  overlay guide, Search entry, white focus pill, and a generic vertical-video icon.
+- VideoCardPresenter, ChannelCardPresenter, GridFragmentHelper,
+  CustomListRowPresenter and CustomVerticalGridPresenter: Roboto card text,
+  232x131dp thumbnails, vertical Shorts, white thumbnail outlines,
+  rounded duration/live badges, circular channel avatars, and available
+  metadata formatted in up to two lines.
+- SearchTagsActivity and AppDialogActivity: Familiar dark search and dialog
+  themes, plus white focused preference rows.
+- PlaybackActivity, DetailsDescriptionPresenter and ControlButtonPresenterSelector:
+  Familiar player palette, title/channel typography, red progress and white
+  circular focused controls. Playback and network behavior are unchanged.
+- Familiar themes, colors, outline, progress and generic icon drawables:
+  independent native visual identity; no newly added third-party brand assets.
+
+Simplifications: the existing Leanback zoom and system keyboard remain; the
+account remains accessible via Settings instead of an always-visible guide
+avatar. Metadata is limited to what is already supplied by the app.
+Classic retains the pre-existing non-Cinema custom color/spacing options
+rather than removing those earlier personalizations.
+
+Verification: JDK 17 `./gradlew :smarttubetv:assembleStstableDebug` succeeded.
+Installed the arm64-v8a APK on emulator-5554 only, cleared
+org.smarttube.stable and launched via monkey. Navigated with D-pad
+right/down/left/up/center, visually checked collapsed and expanded guide,
+and opened Search. PID 7977 remained alive throughout the final navigation;
+no AndroidRuntime crash for org.smarttube.stable was found. Player styling
+and all layout-switch combinations were not independently visually verified.
+No submodule, playback engine or networking sources were changed.

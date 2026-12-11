@@ -102,7 +102,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private float mVideoGridScale;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeIndex;
-    private boolean mCinemaLayout;
+    public static final int LAYOUT_FAMILIAR = 0;
+    public static final int LAYOUT_CINEMA = 1;
+    public static final int LAYOUT_CLASSIC = 2;
+    private int mLayoutStyle;
     private int mChannelCategorySorting;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
@@ -203,11 +206,21 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     public boolean isCinemaLayoutEnabled() {
-        return mCinemaLayout;
+        return mLayoutStyle == LAYOUT_CINEMA;
     }
 
-    public void setCinemaLayoutEnabled(boolean enabled) {
-        mCinemaLayout = enabled;
+    public boolean isFamiliarLayoutEnabled() {
+        return mLayoutStyle == LAYOUT_FAMILIAR;
+    }
+
+    public boolean isModernRailEnabled() {
+        return mLayoutStyle != LAYOUT_CLASSIC;
+    }
+
+    public int getLayoutStyle() { return mLayoutStyle; }
+
+    public void setLayoutStyle(int style) {
+        mLayoutStyle = style;
         persistState();
         persistNow();
     }
@@ -469,7 +482,9 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_DISABLED);
         mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false);
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
-        mCinemaLayout = Helpers.parseBoolean(split, 24, true);
+        mLayoutStyle = Helpers.parseInt(split, 25,
+                Helpers.parseBoolean(split, 24, false) ? LAYOUT_CINEMA : LAYOUT_FAMILIAR);
+        if (mLayoutStyle < LAYOUT_FAMILIAR || mLayoutStyle > LAYOUT_CLASSIC) mLayoutStyle = LAYOUT_FAMILIAR;
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -517,7 +532,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
                 null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
                 mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled, mCardPreviewType,
-                mIsUnlocalizedTitlesEnabled, mUiTweaks, mCinemaLayout));
+                mIsUnlocalizedTitlesEnabled, mUiTweaks, isCinemaLayoutEnabled(), mLayoutStyle));
     }
 
     public static class ColorScheme {

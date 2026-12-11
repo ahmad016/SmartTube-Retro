@@ -725,6 +725,8 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     boolean mCanShowHeaders = true;
     private int mContainerListMarginStart;
     private int mCollapsedHeadersWidth;
+    private boolean mOverlayHeaders;
+    public void setOverlayHeaders(boolean overlay) { mOverlayHeaders = overlay; }
 
     /** Retain a narrow, non-focusable preview of the headers when content has focus. */
     public void setCollapsedHeadersWidth(int width) {
@@ -1458,7 +1460,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
         if (mCollapsedHeadersWidth > 0) {
-            int fadeWidth = Math.round(24 * containerList.getResources().getDisplayMetrics().density);
+            int fadeWidth = mOverlayHeaders ? 0 : Math.round(24 * containerList.getResources().getDisplayMetrics().density);
             lp.width = onScreen ? mContainerListMarginStart + fadeWidth : mCollapsedHeadersWidth;
             lp.setMarginStart(0);
             mHeadersSupportFragment.setRetainHeaders(true);
@@ -1467,12 +1469,12 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             boolean rtl = containerList.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             if (onScreen) {
                 containerList.setBackground(new android.graphics.drawable.InsetDrawable(
-                        new android.graphics.drawable.ColorDrawable(0xF20B0D12),
+                        new android.graphics.drawable.ColorDrawable(mOverlayHeaders ? 0xFF242424 : 0xF20B0D12),
                         rtl ? fadeWidth : 0, 0, rtl ? 0 : fadeWidth, 0));
             } else {
                 containerList.setBackground(new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[]{0xE60B0D12, 0x990B0D12}));
+                        mOverlayHeaders ? new int[]{0xFF141414, 0xFF141414} : new int[]{0xE60B0D12, 0x990B0D12}));
             }
             containerList.setPadding(0, 0, 0, 0);
             View fade = containerList.findViewById(R.id.fade_out_edge);
@@ -1507,7 +1509,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand ? mContainerListMarginStart : mCollapsedHeadersWidth);
+        params.setMarginStart(!expand && !mOverlayHeaders ? mContainerListMarginStart : mCollapsedHeadersWidth);
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 

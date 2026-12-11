@@ -34,11 +34,56 @@ public class AppDialogActivity extends MotherActivity {
 
         mGlobalKeyTranslator = new PlayerKeyTranslator(this);
         mGlobalKeyTranslator.apply();
+        if (MainUIData.instance(this).isFamiliarLayoutEnabled()) {
+            getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+                restoreFocusedRow();
+                android.view.View row = newFocus;
+                while (row != null && row.getParent() instanceof android.view.View) {
+                    if (row.getParent() instanceof androidx.recyclerview.widget.RecyclerView) {
+                        mFocusedRow = row;
+                        mFocusedRowBackground = row.getBackground();
+                        android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+                        pill.setColor(0xFFF4F4F4);
+                        pill.setCornerRadius(16 * getResources().getDisplayMetrics().density);
+                        row.setBackground(pill);
+                        tintFocusedText(row);
+                        break;
+                    }
+                    row = (android.view.View) row.getParent();
+                }
+            });
+        }
+    }
+
+    private android.view.View mFocusedRow;
+    private android.graphics.drawable.Drawable mFocusedRowBackground;
+    private final java.util.Map<android.widget.TextView, android.content.res.ColorStateList> mFocusedTexts = new java.util.HashMap<>();
+
+    private void tintFocusedText(android.view.View view) {
+        if (view instanceof android.widget.TextView) {
+            android.widget.TextView text = (android.widget.TextView) view;
+            mFocusedTexts.put(text, text.getTextColors());
+            text.setTextColor(0xFF141414);
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) tintFocusedText(group.getChildAt(i));
+        }
+    }
+
+    private void restoreFocusedRow() {
+        if (mFocusedRow != null) mFocusedRow.setBackground(mFocusedRowBackground);
+        for (java.util.Map.Entry<android.widget.TextView, android.content.res.ColorStateList> entry : mFocusedTexts.entrySet()) {
+            entry.getKey().setTextColor(entry.getValue());
+        }
+        mFocusedTexts.clear();
+        mFocusedRow = null;
     }
 
     @Override
     protected void initTheme() {
-        int settingsThemeResId = MainUIData.instance(this).isCinemaLayoutEnabled()
+        int settingsThemeResId = MainUIData.instance(this).isFamiliarLayoutEnabled() ? R.style.App_Theme_Familiar_Preferences
+                : MainUIData.instance(this).isCinemaLayoutEnabled()
                 ? R.style.App_Theme_Cinema_Preferences : MainUIData.instance(this).getColorScheme().settingsThemeResId;
         if (settingsThemeResId > 0) {
             setTheme(settingsThemeResId);

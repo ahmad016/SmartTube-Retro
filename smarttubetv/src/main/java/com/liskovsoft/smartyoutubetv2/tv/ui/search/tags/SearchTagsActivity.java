@@ -10,6 +10,15 @@ public class SearchTagsActivity extends LeanbackActivity {
     private boolean mDownPressed;
 
     @Override
+    protected void initTheme() {
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(this).isFamiliarLayoutEnabled()) {
+            setTheme(R.style.App_Theme_Familiar_Browse);
+        } else {
+            super.initTheme();
+        }
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.fragment_search_tags);

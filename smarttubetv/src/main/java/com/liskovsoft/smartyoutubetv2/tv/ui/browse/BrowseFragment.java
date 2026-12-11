@@ -62,6 +62,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         return getContext() != null && com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(getContext()).isCinemaLayoutEnabled();
     }
 
+    private boolean familiarEnabled() {
+        return getContext() != null && com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(getContext()).isFamiliarLayoutEnabled();
+    }
+
+    private boolean modernRail() { return cinemaEnabled() || familiarEnabled(); }
+
     public void showCinemaVideo(Video video) {
         if (mCinema != null) {
             mCinema.show(video);
@@ -91,7 +97,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setupUi();
 
         enableMainFragmentScaling(false);
-        if (cinemaEnabled()) setCollapsedHeadersWidth((int)(88 * getResources().getDisplayMetrics().density));
+        if (modernRail()) setCollapsedHeadersWidth((int)((familiarEnabled() ? 82 : 88) * getResources().getDisplayMetrics().density));
+        setOverlayHeaders(familiarEnabled());
     }
 
     @Override
@@ -108,8 +115,19 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
         mProgressBarManager.setRootView((ViewGroup) root);
-        if (cinemaEnabled()) {
-            mCinema = new CinemaBackdrop((android.widget.FrameLayout) root);
+        if (modernRail()) {
+            if (cinemaEnabled()) mCinema = new CinemaBackdrop((android.widget.FrameLayout) root);
+            if (familiarEnabled()) {
+                android.widget.TextClock clock = new android.widget.TextClock(root.getContext());
+                clock.setTextSize(16);
+                clock.setTextColor(0xFFAAAAAA);
+                android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.END);
+                lp.setMargins(0, 10, 24, 0);
+                ((android.widget.FrameLayout) root).addView(clock, lp);
+                root.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+                    if (getView() != null) refreshCinemaRailSelection();
+                });
+            }
             setBrowseTransitionListener(new BrowseTransitionListener() {
                 @Override public void onHeadersTransitionStop(boolean withHeaders) {
                     refreshCinemaRailSelection();
@@ -141,7 +159,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public HeadersSupportFragment onCreateHeadersSupportFragment() {
         HeadersSupportFragment headers = new ExtendedHeadersSupportFragment();
-        if (cinemaEnabled()) headers.setHeaderItemScaleEnabled(false);
+        if (modernRail()) headers.setHeaderItemScaleEnabled(false);
         return headers;
     }
 
@@ -165,7 +183,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         getHeadersSupportFragment().setOnHeaderClickedListener(
                 (viewHolder, row) -> {
                     long headerId = row.getHeaderItem().getId();
-                    if (cinemaEnabled() && headerId == BrowsePresenter.CINEMA_SEARCH_SECTION) {
+                    if (modernRail() && headerId == BrowsePresenter.CINEMA_SEARCH_SECTION) {
                         SearchPresenter.instance(getContext()).startSearch(null);
                         return;
                     }
@@ -190,7 +208,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 }
         );
 
-        if (!cinemaEnabled()) setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
+        if (!modernRail()) setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
     }
 
     private void setupFragmentFactory() {
@@ -558,7 +576,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
 
-        if (cinemaEnabled()) { setBadgeDrawable(null); return; }
+        if (modernRail()) { setBadgeDrawable(null); return; }
         SplashPresenter splashPresenter = SplashPresenter.instance(getContext());
 
         if (splashPresenter == null) {
