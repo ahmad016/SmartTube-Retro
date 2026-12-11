@@ -1311,6 +1311,14 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         // MOD: touch support improvements. Show side bar by clicking on the left padding area.
         View dock = root.findViewById(R.id.browse_headers_dock);
         dock.setOnClickListener(v -> startHeadersTransitionInternal(true));
+        if (mOverlayHeaders) {
+            // The entire headers dock must be above the content and the title view.
+            // Raising only the headers fragment does not change its parent's draw order.
+            dock.bringToFront();
+            if (android.os.Build.VERSION.SDK_INT >= 21) {
+                dock.setElevation(16 * dock.getResources().getDisplayMetrics().density);
+            }
+        }
 
         if (mBrandColorSet) {
             mHeadersSupportFragment.setBackgroundColor(mBrandColor);
@@ -1632,6 +1640,14 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             return;
         }
         final VerticalGridView gridView = mHeadersSupportFragment.getVerticalGridView();
+        if (mOverlayHeaders) {
+            // Fragment replacement is asynchronous (and can wait for header scrolling).
+            // Do not leave the outgoing section visible while its replacement is pending.
+            Fragment outgoing = getChildFragmentManager().findFragmentById(R.id.scale_frame);
+            if (outgoing != null && outgoing != mMainFragment && outgoing.getView() != null) {
+                outgoing.getView().setVisibility(View.INVISIBLE);
+            }
+        }
         if (isShowingHeaders() && gridView != null
                 && gridView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
             // if user is scrolling HeadersSupportFragment,  swap to empty fragment and wait scrolling

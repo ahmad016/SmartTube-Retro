@@ -139,3 +139,28 @@ and opened Search. PID 7977 remained alive throughout the final navigation;
 no AndroidRuntime crash for org.smarttube.stable was found. Player styling
 and all layout-switch combinations were not independently visually verified.
 No submodule, playback engine or networking sources were changed.
+
+## Familiar spacing and guide layering
+
+- `BrowseFragment.java`: adds a Familiar-only 38dp content inset and opaque
+  charcoal browse surface. The first row heading now starts at approximately
+  56dp, leaving the top-right clock clear.
+- `BrowseSupportFragment.java`: raises the Familiar guide dock above the main
+  content/title and hides the outgoing fragment during asynchronous section
+  replacement, so stale controls cannot bleed through the expanded panel.
+- `SearchTagsActivity.java`: gives Familiar Search its own opaque surface and
+  hides the search fragment before returning to the parent activity.
+
+Home investigation: the stock BrowsePresenter already has a signed-out
+first-run workaround that boots into Music rather than empty Home. The
+emulator's Home request logged a null access token and a signed-out feed
+response containing a sign-in prompt instead of video rows. The stock
+Sign In empty-state was also visible on the emulator. Home loading and
+authentication were left unchanged.
+
+Verification: JDK 17 stable debug build succeeded; installed arm64 with
+`adb -s emulator-5554 install -r` without clearing app data. Relaunched via
+monkey and visually checked the new 56dp heading offset, opened Search,
+returned to the guide, selected Home and Kids, and navigated the cards.
+The guide was opaque, Search controls were absent on other sections, and
+PID 8412 remained alive with no AndroidRuntime crash messages.

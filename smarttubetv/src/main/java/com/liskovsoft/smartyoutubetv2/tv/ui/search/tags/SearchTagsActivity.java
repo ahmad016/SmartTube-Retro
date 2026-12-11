@@ -2,6 +2,9 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.search.tags;
 
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.View;
+import androidx.core.content.ContextCompat;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 
@@ -11,7 +14,7 @@ public class SearchTagsActivity extends LeanbackActivity {
 
     @Override
     protected void initTheme() {
-        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(this).isFamiliarLayoutEnabled()) {
+        if (MainUIData.instance(this).isFamiliarLayoutEnabled()) {
             setTheme(R.style.App_Theme_Familiar_Browse);
         } else {
             super.initTheme();
@@ -22,6 +25,12 @@ public class SearchTagsActivity extends LeanbackActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.fragment_search_tags);
+        if (MainUIData.instance(this).isFamiliarLayoutEnabled()) {
+            // Search is a separate activity. Keep its own surface opaque rather
+            // than sharing the browse window's background during navigation.
+            findViewById(android.R.id.content).setBackgroundColor(
+                    ContextCompat.getColor(this, R.color.familiar_background));
+        }
         mFragment = (SearchTagsFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.search_tags_fragment);
     }
@@ -37,6 +46,12 @@ public class SearchTagsActivity extends LeanbackActivity {
 
     @Override
     public void finishReally() {
+        if (MainUIData.instance(this).isFamiliarLayoutEnabled()) {
+            // LeanbackActivity starts the parent before finishing this window.
+            // Hide the outgoing search controls before that handoff.
+            View search = findViewById(R.id.search_tags_fragment);
+            if (search != null) search.setVisibility(View.INVISIBLE);
+        }
         super.finishReally();
 
         mFragment.onFinish();

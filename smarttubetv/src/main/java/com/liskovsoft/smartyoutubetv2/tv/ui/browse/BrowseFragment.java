@@ -118,6 +118,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (modernRail()) {
             if (cinemaEnabled()) mCinema = new CinemaBackdrop((android.widget.FrameLayout) root);
             if (familiarEnabled()) {
+                // A real content inset, rather than only changing the Leanback
+                // row alignment anchor (which is below the row heading).
+                root.setBackgroundColor(androidx.core.content.ContextCompat.getColor(root.getContext(), R.color.familiar_background));
+                View content = root.findViewById(R.id.scale_frame);
+                ViewGroup.MarginLayoutParams contentParams = (ViewGroup.MarginLayoutParams) content.getLayoutParams();
+                contentParams.topMargin += Math.round(38 * root.getResources().getDisplayMetrics().density);
+                content.setLayoutParams(contentParams);
                 android.widget.TextClock clock = new android.widget.TextClock(root.getContext());
                 clock.setTextSize(16);
                 clock.setTextColor(0xFFAAAAAA);
