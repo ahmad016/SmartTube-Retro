@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ChatPreference;
@@ -56,6 +57,21 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         mPresenter = AppDialogPresenter.instance(getActivity());
         mPresenter.setView(this);
         mManager = new AppPreferenceManager(getActivity());
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        if (view != null && MainUIData.instance(getActivity()).isModernRailEnabled()) {
+            // The translucent activity leaves the browse screen visible outside
+            // the pane. Its pane itself must have an opaque backing, even while
+            // nested preference fragments are being replaced or animated.
+            View panel = view.findViewById(R.id.settings_preference_fragment_container);
+            if (panel != null) {
+                panel.setBackgroundResource(Helpers.getThemeAttr(getActivity(), R.attr.dialogPanelBackground));
+            }
+        }
+        return view;
     }
 
     @Override
@@ -130,7 +146,8 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
 
         // Only root fragment could make other fragments in the stack transparent
         boolean stackIsEmpty = getChildFragmentManager() != null && getChildFragmentManager().getBackStackEntryCount() == 0;
-        mIsTransparent = stackIsEmpty ? isTransparent : mIsTransparent;
+        mIsTransparent = !MainUIData.instance(getActivity()).isModernRailEnabled()
+                && (stackIsEmpty ? isTransparent : mIsTransparent);
         mIsOverlay = isOverlay;
         mId = id;
 

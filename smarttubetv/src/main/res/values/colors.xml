@@ -92,6 +92,7 @@
     <color name="familiar_red">#EF3030</color>
     <color name="familiar_background">#141414</color>
     <color name="familiar_surface">#242424</color>
+    <color name="familiar_dialog_surface">#212121</color>
     <color name="familiar_title">#F4F4F4</color>
     <color name="familiar_secondary">#AAAAAA</color>
     <color name="familiar_buffer">#66FFFFFF</color>

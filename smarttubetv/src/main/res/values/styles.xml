@@ -3,6 +3,7 @@
     <attr name="brandColor" format="reference"/>
     <attr name="brandAccentColor" format="reference"/>
     <attr name="shelfBackground" format="reference"/>
+    <attr name="dialogPanelBackground" format="reference|color"/>
     <attr name="cardDefaultBackground" format="reference"/>
     <attr name="cardSelectedBackground" format="reference"/>
     <attr name="cardProgressStyle" format="reference"/>
@@ -111,6 +112,7 @@
     <!-- AppDialogFragment style -->
     <style name="App.Theme.Leanback.Preferences.Base" parent="Theme.Leanback">
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Leanback</item>
+        <item name="dialogPanelBackground">@color/lb_preference_decor_list_background</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <!-- AppDialogFragment background dimming -->
@@ -409,7 +411,9 @@
         <item name="android:colorAccent">@color/cinema_accent</item>
         <item name="android:textColorPrimary">@color/white</item>
         <item name="android:textColorSecondary">@color/cinema_secondary</item>
-        <item name="android:windowBackground">@color/cinema_surface</item>
+        <item name="dialogPanelBackground">@color/cinema_surface</item>
+        <item name="defaultBrandColor">@color/cinema_surface</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
         <item name="shelfBackground">@color/cinema_surface</item>
     </style>
     <style name="App.Theme.Cinema.GuidedStep" parent="App.Theme.Midnight.GuidedStep">
@@ -491,8 +495,10 @@
         <item name="android:colorAccent">@color/white</item>
         <item name="android:textColorPrimary">@color/white</item>
         <item name="android:textColorSecondary">@color/familiar_secondary</item>
-        <item name="android:windowBackground">@color/familiar_surface</item>
-        <item name="shelfBackground">@color/familiar_surface</item>
+        <item name="dialogPanelBackground">@color/familiar_dialog_surface</item>
+        <item name="defaultBrandColor">@color/familiar_dialog_surface</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="shelfBackground">@color/familiar_dialog_surface</item>
     </style>
     <style name="App.Theme.Familiar.GuidedStep" parent="App.Theme.Midnight.GuidedStep">
         <item name="android:fontFamily">sans-serif</item>

@@ -164,3 +164,19 @@ monkey and visually checked the new 56dp heading offset, opened Search,
 returned to the guide, selected Home and Kids, and navigated the cards.
 The guide was opaque, Search controls were absent on other sections, and
 PID 8412 remained alive with no AndroidRuntime crash messages.
+
+## Opaque Familiar and Cinema settings panels
+
+The settings activity retains its translucent window so the underlying screen
+is visible outside the side panel. Familiar and Cinema now give the actual
+preference container and nested preference layouts opaque backgrounds of
+#212121 and #151821 respectively, including matching title backgrounds.
+The modern modes disable transparent preference-item styling, while Familiar
+retains its existing white focused-row pill.
+
+Rebuilt the stable debug APK with JDK 17, installed on emulator-5554 using
+`install -r` with app data preserved, and relaunched. Visually checked User
+interface and the nested Layout style dialog in both modes. The panels were
+opaque, the surrounding settings grid remained visible, and Familiar's white
+focus pill remained intact. No AndroidRuntime crashes were logged for either
+test process. Left Familiar selected for review.
