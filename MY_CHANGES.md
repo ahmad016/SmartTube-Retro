@@ -12,7 +12,7 @@ are visual only; no playback logic, networking, or submodule sources changed.
 - `smarttubetv/src/main/res/values/colors.xml` — adds the Midnight palette.
 - `smarttubetv/src/main/res/values/styles.xml` — adds the Browse, Player, Preferences and GuidedStep theme variants, plus card text, outline, sidebar, orb, clock, overlay and progress styling. Other schemes inherit their original card colors.
 - `smarttubetv/src/main/res/values/dimens.xml` — increases global rounded card corners to 14dp and grid/row card spacing to 18dp.
-- `smarttubetv/src/main/res/drawable/midnight_card_outline.xml` — adds a transparent rounded red 2dp focus stroke.
+- `smarttubetv/src/main/res/drawable/midnight_card_outline.xml` — adds a transparent rounded white 2dp focus stroke (was red; changed at owner request).
 - `smarttubetv/src/main/res/drawable/progress_bar_midnight.xml` — adds red progress and muted red track colors.
 - `smarttubetv/src/main/res/drawable-v21/player_background_suggestions.xml` — uses the theme's suggestions overlay color on Android 5+; older Android keeps the original drawable. The existing controls gradient already matches the requested design.
 - `smarttubetv/src/main/res/layout/lb_title_view.xml` — theme-colors account and auxiliary browse orbs.
