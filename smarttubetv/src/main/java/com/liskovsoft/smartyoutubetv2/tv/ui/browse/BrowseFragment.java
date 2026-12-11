@@ -110,14 +110,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         mProgressBarManager.setRootView((ViewGroup) root);
         if (cinemaEnabled()) {
             mCinema = new CinemaBackdrop((android.widget.FrameLayout) root);
-            mCinema.setRailExpanded(isShowingHeaders());
             setBrowseTransitionListener(new BrowseTransitionListener() {
-                @Override public void onHeadersTransitionStart(boolean withHeaders) {
-                    if (mCinema != null) mCinema.setRailExpanded(withHeaders);
-                }
-
                 @Override public void onHeadersTransitionStop(boolean withHeaders) {
-                    if (!withHeaders) refreshCinemaRailSelection();
+                    refreshCinemaRailSelection();
                 }
             });
         }
@@ -145,7 +140,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
     @Override
     public HeadersSupportFragment onCreateHeadersSupportFragment() {
-        return new ExtendedHeadersSupportFragment();
+        HeadersSupportFragment headers = new ExtendedHeadersSupportFragment();
+        if (cinemaEnabled()) headers.setHeaderItemScaleEnabled(false);
+        return headers;
     }
 
     private void refreshCinemaRailSelection() {
@@ -157,13 +154,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 android.widget.ImageView icon = child.findViewById(R.id.header_icon);
                 if (icon == null) continue;
                 boolean selected = grid.getChildAdapterPosition(child) == grid.getSelectedPosition();
-                child.setAlpha(selected ? 1 : 0.55f);
-                if (selected) icon.setColorFilter(0xFFFF6B4A);
-                else icon.clearColorFilter();
-                android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
-                pill.setColor(selected ? 0x26FFFFFF : android.graphics.Color.TRANSPARENT);
-                pill.setCornerRadius(100 * getResources().getDisplayMetrics().density);
-                child.setBackground(pill);
+                View header = (View) icon.getParent();
+                child.setAlpha(1);
+                IconHeaderItemPresenter.applyCinemaSelection(header, selected, true, !isShowingHeaders());
             }
         });
     }

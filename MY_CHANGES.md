@@ -82,3 +82,18 @@ DPAD_LEFT, and DPAD_RIGHT, with no SmartTube crash found in logcat.
 The browse hero, backdrop, focus styling, collapsed rail, and expanded rail
 were visually inspected. Player playback and the classic-mode restart were
 not individually exercised.
+
+## Cinema polish
+
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/browse/CinemaBackdrop.java` — darkens the backdrop with the 45% tint and three-stop scrims, reduces saturation to 0.7, keeps hero coordinates fixed, and normalizes metadata separators while dropping redundant channel handles and preserving available views, age and duration.
+- `leanback-1.0.0/src/main/java/androidx/leanback/app/BrowseSupportFragment.java` — draws the expanded 260dp rail over a solid #F20B0D12 panel with a 24dp edge fade and retains the collapsed gradient.
+- `leanback-1.0.0/src/main/java/androidx/leanback/app/HeadersSupportFragment.java` — exposes the existing Leanback header scaling option.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/browse/BrowseFragment.java` — disables header scaling only in Cinema and synchronizes selection styling when the rail transitions.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/IconHeaderItemPresenter.java` — aligns focused and unfocused labels and uses a shared padded selection pill with a rounded compact form when collapsed.
+- `MY_CHANGES.md` — records the polish and verification.
+
+Rebuilt the stable debug APK and reinstalled it using `adb install -r` on
+emulator-5554, preserving app data. Relaunched and navigated with the D-pad.
+Visually inspected the expanded and collapsed rail, the Top 20 Music Videos
+backdrop, and the corrected Shakira metadata. No SmartTube crashes appeared
+in logcat and the same process remained alive throughout navigation.

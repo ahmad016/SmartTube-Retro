@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
@@ -22,6 +24,9 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
+import java.util.ArrayList;
+import java.util.List;
 
 final class CinemaBackdrop {
     private final FrameLayout root;
@@ -40,16 +45,21 @@ final class CinemaBackdrop {
         image = new ImageView(root.getContext());
         image.setBackgroundColor(0xFF0B0D12);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        ColorMatrix saturation = new ColorMatrix();
+        saturation.setSaturation(0.7f);
+        image.setColorFilter(new ColorMatrixColorFilter(saturation));
         root.addView(image, 0, new FrameLayout.LayoutParams(-1, -1));
         root.addView(new View(root.getContext()) {
             private final Paint paint = new Paint();
             @Override protected void onDraw(Canvas canvas) {
-                canvas.drawColor(0x26000000);
-                paint.setShader(new LinearGradient(0, 0, getWidth() * .65f, 0,
-                        0xF20B0D12, 0x000B0D12, Shader.TileMode.CLAMP));
+                canvas.drawColor(0x730B0D12);
+                paint.setShader(new LinearGradient(0, 0, getWidth(), 0,
+                        new int[]{0xFA0B0D12, 0xB30B0D12, 0x000B0D12},
+                        new float[]{0f, 0.40f, 0.75f}, Shader.TileMode.CLAMP));
                 canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
-                paint.setShader(new LinearGradient(0, getHeight(), 0, getHeight() * .45f,
-                        0xFF0B0D12, 0x000B0D12, Shader.TileMode.CLAMP));
+                paint.setShader(new LinearGradient(0, getHeight(), 0, 0,
+                        new int[]{0xFF0B0D12, 0xCC0B0D12, 0x000B0D12},
+                        new float[]{0f, 0.35f, 0.65f}, Shader.TileMode.CLAMP));
                 canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
             }
         }, 1, new FrameLayout.LayoutParams(-1, -1));
@@ -107,12 +117,6 @@ final class CinemaBackdrop {
         return Math.round(value * root.getResources().getDisplayMetrics().density);
     }
 
-    void setRailExpanded(boolean expanded) {
-        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) hero.getLayoutParams();
-        params.leftMargin = dp(expanded ? 292 : 152);
-        hero.setLayoutParams(params);
-    }
-
     private void resize() {
         ViewGroup.LayoutParams heroParams = hero.getLayoutParams();
         heroParams.width = Math.round(root.getWidth() * .55f);
@@ -145,10 +149,7 @@ final class CinemaBackdrop {
         Video video = pending;
         if (video == null) return;
         title.setText(TextUtils.isEmpty(video.getTitle()) ? video.getGroupTitle() : video.getTitle());
-        CharSequence details = video.getSecondTitleFull();
-        if (TextUtils.isEmpty(details)) details = video.getAuthor();
-        meta.setText(TextUtils.isEmpty(video.badge) ? details :
-                TextUtils.concat(details == null ? "" : details, " · ", video.badge));
+        meta.setText(formatMetadata(video));
         description.setText(video.description);
         description.setVisibility(TextUtils.isEmpty(video.description) ? View.GONE : View.VISIBLE);
         hero.setVisibility(View.VISIBLE);
@@ -169,6 +170,44 @@ final class CinemaBackdrop {
                 .error(Glide.with(image).load(url).centerCrop()
                         .error(Glide.with(image).load(video.cardImageUrl).centerCrop()))
                 .into(image);
+    }
+
+    static String formatMetadata(Video video) {
+        CharSequence details = video.getSecondTitleFull();
+        if (TextUtils.isEmpty(details)) details = video.getAuthor();
+
+        List<String> parts = new ArrayList<>();
+        String channel = video.getAuthor();
+        boolean hasChannelName = false;
+        if (!TextUtils.isEmpty(details)) {
+            String[] tokens = details.toString().split("[•·]");
+            for (String token : tokens) {
+                String part = token.trim();
+                if (part.isEmpty()) continue;
+                if (!TextUtils.isEmpty(channel) && !channel.startsWith("@")
+                        && part.equalsIgnoreCase(channel.trim())) {
+                    hasChannelName = true;
+                }
+                parts.add(part);
+            }
+        }
+
+        for (int i = parts.size() - 1; i >= 0; i--) {
+            String part = parts.get(i);
+            if (part.startsWith("@") && (hasChannelName || (i > 0 &&
+                    part.substring(1).equalsIgnoreCase(parts.get(i - 1).replace(" ", ""))))) {
+                parts.remove(i);
+            }
+        }
+
+        String duration = video.badge;
+        if (TextUtils.isEmpty(duration) && video.getDurationMs() > 0) {
+            duration = ServiceHelper.millisToTimeText(video.getDurationMs());
+        }
+        if (!TextUtils.isEmpty(duration) && !parts.contains(duration.trim())) {
+            parts.add(duration.trim());
+        }
+        return TextUtils.join(" · ", parts);
     }
 
     private void clearImages() {

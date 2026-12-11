@@ -103,6 +103,10 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         FocusHighlightHelper.setupHeaderItemFocusHighlight(getBridgeAdapter());
     }
 
+    public void setHeaderItemScaleEnabled(boolean enabled) {
+        FocusHighlightHelper.setupHeaderItemFocusHighlight(getBridgeAdapter(), enabled);
+    }
+
     public void setOnHeaderClickedListener(OnHeaderClickedListener listener) {
         mOnHeaderClickedListener = listener;
     }

@@ -1458,16 +1458,33 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
         if (mCollapsedHeadersWidth > 0) {
-            lp.width = onScreen ? mContainerListMarginStart : mCollapsedHeadersWidth;
+            int fadeWidth = Math.round(24 * containerList.getResources().getDisplayMetrics().density);
+            lp.width = onScreen ? mContainerListMarginStart + fadeWidth : mCollapsedHeadersWidth;
             lp.setMarginStart(0);
             mHeadersSupportFragment.setRetainHeaders(true);
             containerList.setClipToOutline(false);
             containerList.setPadding(0, 0, 0, 0);
-            containerList.setBackground(new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    onScreen ? new int[]{0xF20B0D12, 0xF20B0D12} : new int[]{0xE60B0D12, 0x990B0D12}));
+            boolean rtl = containerList.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            if (onScreen) {
+                containerList.setBackground(new android.graphics.drawable.InsetDrawable(
+                        new android.graphics.drawable.ColorDrawable(0xF20B0D12),
+                        rtl ? fadeWidth : 0, 0, rtl ? 0 : fadeWidth, 0));
+            } else {
+                containerList.setBackground(new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0xE60B0D12, 0x990B0D12}));
+            }
+            containerList.setPadding(0, 0, 0, 0);
             View fade = containerList.findViewById(R.id.fade_out_edge);
-            if (fade != null) fade.setVisibility(View.GONE);
+            if (fade != null) {
+                fade.getLayoutParams().width = fadeWidth;
+                fade.setBackground(new android.graphics.drawable.GradientDrawable(
+                        rtl ? android.graphics.drawable.GradientDrawable.Orientation.RIGHT_LEFT
+                                : android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{0xF20B0D12, 0x000B0D12}));
+                fade.setVisibility(onScreen ? View.VISIBLE : View.GONE);
+                fade.requestLayout();
+            }
             View grid = containerList.findViewById(R.id.browse_headers);
             if (grid != null) {
                 grid.setPadding(0, grid.getPaddingTop(), 0, grid.getPaddingBottom());

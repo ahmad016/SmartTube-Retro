@@ -3,11 +3,14 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.view.LayoutInflater;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -58,13 +61,19 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         }
         if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(view.getContext()).isCinemaLayoutEnabled()) {
             float density = view.getResources().getDisplayMetrics().density;
-            view.setPadding((int)(30 * density), (int)(8 * density), (int)(8 * density), (int)(8 * density));
+            view.setLayoutParams(new FrameLayout.LayoutParams(Math.round(260 * density),
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            view.setPadding(Math.round(30 * density), Math.round(8 * density),
+                    Math.round(12 * density), Math.round(8 * density));
             ImageView icon = view.findViewById(R.id.header_icon);
             icon.getLayoutParams().width = (int)(28 * density);
             icon.getLayoutParams().height = (int)(28 * density);
             label.setTextSize(18);
             label.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(view.getContext(), R.font.manrope_medium));
-            label.setPadding((int)(30 * density), 0, 0, 0);
+            ViewGroup.MarginLayoutParams labelParams = (ViewGroup.MarginLayoutParams) label.getLayoutParams();
+            labelParams.setMarginStart(Math.round(30 * density));
+            label.setLayoutParams(labelParams);
+            label.setPadding(0, 0, 0, 0);
             label.setMaxWidth((int)(155 * density));
         }
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
@@ -118,22 +127,39 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
         if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(holder.view.getContext()).isCinemaLayoutEnabled()) {
             boolean selected = holder.getSelectLevel() > 0.5f;
-            if (holder.view.getParent() instanceof androidx.leanback.widget.VerticalGridView) {
-                androidx.leanback.widget.VerticalGridView grid = (androidx.leanback.widget.VerticalGridView) holder.view.getParent();
-                selected |= grid.getChildAdapterPosition(holder.view) == grid.getSelectedPosition();
+            View item = holder.view.getParent() instanceof View ? (View) holder.view.getParent() : holder.view;
+            boolean collapsed = false;
+            if (item.getParent() instanceof androidx.leanback.widget.VerticalGridView) {
+                androidx.leanback.widget.VerticalGridView grid = (androidx.leanback.widget.VerticalGridView) item.getParent();
+                selected |= grid.getChildAdapterPosition(item) == grid.getSelectedPosition();
+                if (grid.getParent() instanceof View) {
+                    collapsed = ((View) grid.getParent()).getWidth() < grid.getWidth();
+                }
             }
-            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
-            pill.setColor(selected ? 0x26FFFFFF : android.graphics.Color.TRANSPARENT);
-            pill.setCornerRadius(100 * holder.view.getResources().getDisplayMetrics().density);
-            holder.view.setBackground(pill);
-            ImageView icon = holder.view.findViewById(R.id.header_icon);
-            if (selected && mIconUrl == null) icon.setColorFilter(0xFFFF6B4A);
-            else icon.clearColorFilter();
-            holder.view.setAlpha(selected ? 1 : mUnselectedAlpha);
+            applyCinemaSelection(holder.view, selected, mIconUrl == null, collapsed);
             return;
         }
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
+    }
+
+    public static void applyCinemaSelection(View header, boolean selected, boolean tintIcon, boolean collapsed) {
+        float density = header.getResources().getDisplayMetrics().density;
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(selected ? 0x26FFFFFF : android.graphics.Color.TRANSPARENT);
+        pill.setCornerRadius(100 * density);
+        // The icon begins at 30dp, leaving 12dp between it and the inset pill.
+        int left = header.getPaddingLeft();
+        int top = header.getPaddingTop();
+        int right = header.getPaddingRight();
+        int bottom = header.getPaddingBottom();
+        header.setBackground(new InsetDrawable(pill, Math.round(18 * density), 0,
+                Math.round((collapsed ? 190 : 12) * density), 0));
+        header.setPadding(left, top, right, bottom);
+        ImageView icon = header.findViewById(R.id.header_icon);
+        if (selected && tintIcon) icon.setColorFilter(0xFFFF6B4A);
+        else icon.clearColorFilter();
+        header.setAlpha(selected ? 1 : 0.55f);
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {
