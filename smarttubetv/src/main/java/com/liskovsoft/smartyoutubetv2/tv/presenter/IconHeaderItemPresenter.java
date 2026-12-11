@@ -56,6 +56,17 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
                 && viewGroup.getContext().getTheme().resolveAttribute(R.attr.cardDefaultTextColor, color, true)) {
             label.setTextColor(ContextCompat.getColor(viewGroup.getContext(), color.resourceId));
         }
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(view.getContext()).isCinemaLayoutEnabled()) {
+            float density = view.getResources().getDisplayMetrics().density;
+            view.setPadding((int)(30 * density), (int)(8 * density), (int)(8 * density), (int)(8 * density));
+            ImageView icon = view.findViewById(R.id.header_icon);
+            icon.getLayoutParams().width = (int)(28 * density);
+            icon.getLayoutParams().height = (int)(28 * density);
+            label.setTextSize(18);
+            label.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(view.getContext(), R.font.manrope_medium));
+            label.setPadding((int)(30 * density), 0, 0, 0);
+            label.setMaxWidth((int)(155 * density));
+        }
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
 
         return new ViewHolder(view);
@@ -105,6 +116,22 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     // mUnselectAlpha, and also assumes the xml inflation will return a RowHeaderView.
     @Override
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(holder.view.getContext()).isCinemaLayoutEnabled()) {
+            boolean selected = holder.getSelectLevel() > 0.5f;
+            if (holder.view.getParent() instanceof androidx.leanback.widget.VerticalGridView) {
+                androidx.leanback.widget.VerticalGridView grid = (androidx.leanback.widget.VerticalGridView) holder.view.getParent();
+                selected |= grid.getChildAdapterPosition(holder.view) == grid.getSelectedPosition();
+            }
+            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            pill.setColor(selected ? 0x26FFFFFF : android.graphics.Color.TRANSPARENT);
+            pill.setCornerRadius(100 * holder.view.getResources().getDisplayMetrics().density);
+            holder.view.setBackground(pill);
+            ImageView icon = holder.view.findViewById(R.id.header_icon);
+            if (selected && mIconUrl == null) icon.setColorFilter(0xFFFF6B4A);
+            else icon.clearColorFilter();
+            holder.view.setAlpha(selected ? 1 : mUnselectedAlpha);
+            return;
+        }
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
     }

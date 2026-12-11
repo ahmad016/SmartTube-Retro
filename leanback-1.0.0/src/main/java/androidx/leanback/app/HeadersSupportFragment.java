@@ -82,6 +82,12 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     private OnHeaderViewSelectedListener mOnHeaderViewSelectedListener;
     OnHeaderClickedListener mOnHeaderClickedListener;
     private boolean mHeadersEnabled = true;
+    private boolean mRetainHeaders;
+
+    void setRetainHeaders(boolean retain) {
+        mRetainHeaders = retain;
+        updateListViewVisibility();
+    }
     private boolean mHeadersGone = false;
     private int mBackgroundColor;
     private boolean mBackgroundColorSet;
@@ -186,7 +192,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         if (listView != null) {
             getView().setVisibility(mHeadersGone ? View.GONE : View.VISIBLE);
             if (!mHeadersGone) {
-                if (mHeadersEnabled) {
+                if (mHeadersEnabled || mRetainHeaders) {
                     listView.setChildrenVisibility(View.VISIBLE);
                 } else {
                     listView.setChildrenVisibility(View.INVISIBLE);

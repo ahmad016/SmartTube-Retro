@@ -724,6 +724,12 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     boolean mShowingHeaders = true;
     boolean mCanShowHeaders = true;
     private int mContainerListMarginStart;
+    private int mCollapsedHeadersWidth;
+
+    /** Retain a narrow, non-focusable preview of the headers when content has focus. */
+    public void setCollapsedHeadersWidth(int width) {
+        mCollapsedHeadersWidth = width;
+    }
     private int mContainerListAlignTop;
     private boolean mMainFragmentScaleEnabled = true;
     OnItemViewSelectedListener mExternalOnItemViewSelectedListener;
@@ -1451,7 +1457,27 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View containerList;
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
-        lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        if (mCollapsedHeadersWidth > 0) {
+            lp.width = onScreen ? mContainerListMarginStart : mCollapsedHeadersWidth;
+            lp.setMarginStart(0);
+            mHeadersSupportFragment.setRetainHeaders(true);
+            containerList.setClipToOutline(false);
+            containerList.setPadding(0, 0, 0, 0);
+            containerList.setBackground(new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    onScreen ? new int[]{0xF20B0D12, 0xF20B0D12} : new int[]{0xE60B0D12, 0x990B0D12}));
+            View fade = containerList.findViewById(R.id.fade_out_edge);
+            if (fade != null) fade.setVisibility(View.GONE);
+            View grid = containerList.findViewById(R.id.browse_headers);
+            if (grid != null) {
+                grid.setPadding(0, grid.getPaddingTop(), 0, grid.getPaddingBottom());
+                grid.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+                grid.getLayoutParams().width = mContainerListMarginStart;
+                grid.requestLayout();
+            }
+        } else {
+            lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        }
         containerList.setLayoutParams(lp);
     }
 
@@ -1464,7 +1490,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand ? mContainerListMarginStart : 0);
+        params.setMarginStart(!expand ? mContainerListMarginStart : mCollapsedHeadersWidth);
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 

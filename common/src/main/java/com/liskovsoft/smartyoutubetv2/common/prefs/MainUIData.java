@@ -102,6 +102,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private float mVideoGridScale;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeIndex;
+    private boolean mCinemaLayout;
     private int mChannelCategorySorting;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
@@ -199,6 +200,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mUIScale = scale;
 
         persistState();
+    }
+
+    public boolean isCinemaLayoutEnabled() {
+        return mCinemaLayout;
+    }
+
+    public void setCinemaLayoutEnabled(boolean enabled) {
+        mCinemaLayout = enabled;
+        persistState();
+        persistNow();
     }
 
     public List<ColorScheme> getColorSchemes() {
@@ -458,6 +469,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_DISABLED);
         mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false);
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
+        mCinemaLayout = Helpers.parseBoolean(split, 24, true);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -505,7 +517,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
                 null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
                 mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled, mCardPreviewType,
-                mIsUnlocalizedTitlesEnabled, mUiTweaks));
+                mIsUnlocalizedTitlesEnabled, mUiTweaks, mCinemaLayout));
     }
 
     public static class ColorScheme {

@@ -764,4 +764,5 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
+    <string name="cinema_layout">Cinema layout</string>
 </resources>

@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><corners android:radius="16dp"/><stroke android:width="8dp" android:color="#40FF6B4A"/></shape></item>
+    <item><shape><corners android:radius="16dp"/><stroke android:width="3dp" android:color="@color/cinema_accent"/></shape></item>
+</layer-list>

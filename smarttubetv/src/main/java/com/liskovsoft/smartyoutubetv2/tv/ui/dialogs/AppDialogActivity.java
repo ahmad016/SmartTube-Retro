@@ -38,7 +38,8 @@ public class AppDialogActivity extends MotherActivity {
 
     @Override
     protected void initTheme() {
-        int settingsThemeResId = MainUIData.instance(this).getColorScheme().settingsThemeResId;
+        int settingsThemeResId = MainUIData.instance(this).isCinemaLayoutEnabled()
+                ? R.style.App_Theme_Cinema_Preferences : MainUIData.instance(this).getColorScheme().settingsThemeResId;
         if (settingsThemeResId > 0) {
             setTheme(settingsThemeResId);
         }

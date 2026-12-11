@@ -78,8 +78,8 @@ public class GridFragmentHelper {
             displayWidthPx = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
         }
 
-        float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
-        float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        float cardWidthPx = cinemaDimension(context, cardWidthResId) * cardScale;
+        float cardSpacingPx = MainUIData.instance(context).isCinemaLayoutEnabled() ? 24 * res.getDisplayMetrics().density : res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
 
         // Get into consideration space from grid sides
         return (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx);
@@ -109,8 +109,13 @@ public class GridFragmentHelper {
     private static Pair<Integer, Integer> getCardDimensPxInt(Context context, int cardWidthResId, int cardHeightResId, float cardScale, boolean isSingleColumn) {
         Resources res = context.getResources();
 
-        float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
-        float cardHeightPx = res.getDimensionPixelSize(cardHeightResId) * cardScale;
+        float cardWidthPx = cinemaDimension(context, cardWidthResId) * cardScale;
+        float cardHeightPx = cinemaDimension(context, cardHeightResId) * cardScale;
+
+        if (MainUIData.instance(context).isCinemaLayoutEnabled() &&
+                (cardWidthResId == R.dimen.card_width || cardWidthResId == R.dimen.shorts_card_width)) {
+            return new Pair<>((int) cardWidthPx, (int) cardHeightPx);
+        }
 
         // Get into consideration the space from the grid sides
         float colsNum = getMaxColsNumFloat(context, cardWidthResId, cardScale);
@@ -125,6 +130,17 @@ public class GridFragmentHelper {
         }
 
         return new Pair<>((int) width, (int) height);
+    }
+
+    private static float cinemaDimension(Context context, int id) {
+        if (MainUIData.instance(context).isCinemaLayoutEnabled()) {
+            float density = context.getResources().getDisplayMetrics().density;
+            if (id == R.dimen.card_width) return 260 * density;
+            if (id == R.dimen.card_height) return 146 * density;
+            if (id == R.dimen.shorts_card_width) return 156 * density;
+            if (id == R.dimen.shorts_card_height) return 260 * density;
+        }
+        return context.getResources().getDimensionPixelSize(id);
     }
 
     public interface RowFreezer {

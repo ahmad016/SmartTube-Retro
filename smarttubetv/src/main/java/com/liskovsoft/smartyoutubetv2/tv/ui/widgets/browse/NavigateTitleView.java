@@ -148,7 +148,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mBrandingVisibility = (flags & BRANDING_VIEW_VISIBLE) == BRANDING_VIEW_VISIBLE
                 ? View.VISIBLE : View.INVISIBLE;
 
-        if (mIsSearchOrbEnabled) {
+        if (mIsSearchOrbEnabled || isCinemaBrowse()) {
             mSearchOrbView.setVisibility(View.GONE);
         }
 
@@ -223,6 +223,11 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         updateButtonsVisibility();
     }
 
+    private boolean isCinemaBrowse() {
+        return MainUIData.instance(getContext()).isCinemaLayoutEnabled()
+                && getContext() instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
+    }
+
     private void updateButtonsVisibility() {
         MainUIData mainUIData = MainUIData.instance(getContext());
 
@@ -231,6 +236,11 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 
+        if (isCinemaBrowse()) {
+            mIsSearchOrbEnabled = false;
+            mIsAccountViewEnabled = false;
+            mIsGlobalClockEnabled = false;
+        }
         mSearchOrbView.setVisibility(mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);

@@ -231,8 +231,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mGridMapping.put(MediaGroup.TYPE_MY_VIDEOS, getContentService().getMyVideosObserve());
     }
 
+    public static final int CINEMA_SEARCH_SECTION = -10001;
+
     private void initPinnedSections() {
         mSections.clear();
+        if (getMainUIData().isCinemaLayoutEnabled()) {
+            mSections.add(new BrowseSection(CINEMA_SEARCH_SECTION, getContext().getString(R.string.settings_search),
+                    BrowseSection.TYPE_SETTINGS_GRID, R.drawable.action_search));
+        }
 
         Collection<Video> pinnedItems = getSidebarService().getPinnedItems();
 
@@ -264,6 +270,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void initSettingsGridMapping() {
         mSettingsGridMapping.put(MediaGroup.TYPE_SETTINGS, () -> mDataSourcePresenter.getSettingItems(getContext()));
+        mSettingsGridMapping.put(CINEMA_SEARCH_SECTION, () -> Collections.singletonList(new SettingsItem(
+                getContext().getString(R.string.settings_search), () -> SearchPresenter.instance(getContext()).startSearch(null),
+                R.drawable.action_search)));
     }
 
     private void initLocalGridMapping() {

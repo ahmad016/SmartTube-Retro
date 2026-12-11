@@ -25,3 +25,60 @@ are visual only; no playback logic, networking, or submodule sources changed.
 - `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/vineyard/TagPresenter.java` — applies the same theme colors to search tags.
 - `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/IconHeaderItemPresenter.java` — applies 60% unselected sidebar opacity and light selected labels in Midnight only.
 - `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/CustomListRowPresenter.java` — keeps Midnight row headings at full opacity so their chosen text colors remain visible.
+
+# Personal SmartTube customizations: Cinema
+
+Cinema is enabled by default through the separate **Cinema layout** switch in
+Main UI settings. The existing color scheme selection is preserved when the
+switch is turned off and the app is restarted, using the existing UI settings
+restart behavior. Cinema uses a focused-video hero and backdrop, a collapsible
+icon rail, larger cards, Manrope typography, and a warm coral accent.
+
+## Files changed for Cinema
+
+- `MY_CHANGES.md` — records the Cinema changes and verification.
+- `common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java` — appends the persisted boolean without changing older preference indices.
+- `common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/settings/MainUISettingsPresenter.java` — adds the Cinema switch and existing restart notification.
+- `common/src/main/res/values/strings.xml` — adds the switch label.
+- `common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/BrowsePresenter.java` — adds a Cinema-only Search section and its search action.
+- `leanback-1.0.0/src/main/java/androidx/leanback/app/BrowseSupportFragment.java` — optionally retains an 88dp collapsed rail, expands it to 260dp, and applies the translucent rail panel.
+- `leanback-1.0.0/src/main/java/androidx/leanback/app/HeadersSupportFragment.java` — retains header children while the Cinema rail is collapsed.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/browse/BrowseActivity.java` — selects the Cinema browse theme when enabled.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/browse/BrowseFragment.java` — owns the backdrop lifecycle, transitions, badge visibility, and rail Search action.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/browse/CinemaBackdrop.java` — renders the debounced thumbnail, scrims, animated hero, content offset, and small clock.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/common/UriBackgroundManager.java` — routes existing browse row/grid selection events to the Cinema hero and backdrop.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/browse/video/GridFragmentHelper.java` — adjusts Cinema video and Shorts dimensions and spacing calculations.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/IconHeaderItemPresenter.java` — styles rail labels, icons, selected pill, and opacity.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/VideoCardPresenter.java` — styles single-line titles, thumbnail corners, focus outlines, secondary lines, and duration badges.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/browse/NavigateTitleView.java` — hides the Cinema browse search/account orbs and original clock.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/playback/PlaybackActivity.java` — selects the Cinema player theme.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/playback/PlaybackFragment.java` — selects the Cinema controls gradient.
+- `smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/dialogs/AppDialogActivity.java` — selects the Cinema settings theme.
+- `smarttubetv/src/main/res/values/colors.xml` — adds the Cinema palette.
+- `smarttubetv/src/main/res/values/styles.xml` — adds Cinema themes, row typography, spacing, progress colors, and surfaces.
+- `smarttubetv/src/main/res/drawable/cinema_card_outline.xml` — coral thumbnail outline and translucent glow.
+- `smarttubetv/src/main/res/drawable/progress_bar_cinema.xml` — Cinema card progress drawable.
+- `smarttubetv/src/main/res/drawable/player_background_controls_cinema.xml` — Cinema player controls gradient.
+- `smarttubetv/src/main/res/font/manrope_regular.ttf` — static 400-weight instance from the official Manrope font.
+- `smarttubetv/src/main/res/font/manrope_medium.ttf` — static 500-weight instance.
+- `smarttubetv/src/main/res/font/manrope_bold.ttf` — static 700-weight instance.
+- `docs/fonts/Manrope-OFL.txt` — official SIL Open Font License.
+
+The existing Leanback small zoom is 1.10. Dialogs use the Cinema surface color
+and theme font. Optional backdrop blur and custom dialog clipping are omitted.
+Account settings are reachable through the rail Settings section.
+
+## Build
+
+The machine's global Java launcher does not have a registered runtime.
+Use the installed JDK 17 at
+`/Users/mo/Developer/MyTube/Studio-JBR17/Contents/Home` with
+`./gradlew :smarttubetv:assembleStstableDebug`.
+
+The stable debug build completed successfully. The arm64-v8a APK was installed
+on emulator-5554, its app data was cleared, and SmartTube was launched. The
+same process remained alive after DPAD_RIGHT, DPAD_DOWN, DPAD_LEFT,
+DPAD_LEFT, and DPAD_RIGHT, with no SmartTube crash found in logcat.
+The browse hero, backdrop, focus styling, collapsed rail, and expanded rail
+were visually inspected. Player playback and the classic-mode restart were
+not individually exercised.

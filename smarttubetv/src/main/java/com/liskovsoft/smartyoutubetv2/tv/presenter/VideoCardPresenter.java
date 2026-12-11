@@ -73,6 +73,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         boolean isCardTextAutoScrollEnabled = isCardTextAutoScrollEnabled(context);
         float cardTextScrollSpeed = getCardTextScrollSpeed(context);
 
+        boolean cinema = MainUIData.instance(context).isCinemaLayoutEnabled();
         updateDimensions(context);
 
         int outlineRes = Helpers.getThemeAttr(context, R.attr.cardSelectedOutline);
@@ -83,7 +84,7 @@ public class VideoCardPresenter extends LongClickPresenter {
             protected void dispatchDraw(Canvas canvas) {
                 super.dispatchDraw(canvas);
                 if (selectedOutline != null && isSelected()) {
-                    selectedOutline.setBounds(0, 0, getWidth(), getHeight());
+                    selectedOutline.setBounds(0, 0, getWidth(), cinema ? mHeight : getHeight());
                     selectedOutline.draw(canvas);
                 }
             }
@@ -101,7 +102,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         TypedValue typography = new TypedValue();
         boolean midnight = context.getTheme().resolveAttribute(R.attr.midnightCardTypography, typography, true)
                 && typography.data != 0;
-        cardView.setTitleLinesNum(midnight || isCardMultilineTitleEnabled ? 2 : 1);
+        cardView.setTitleLinesNum(cinema ? 1 : midnight || isCardMultilineTitleEnabled ? 2 : 1);
         if (midnight) {
             TextView title = cardView.findViewById(R.id.title_text);
             TextView subtitle = cardView.findViewById(R.id.content_text);
@@ -114,14 +115,27 @@ public class VideoCardPresenter extends LongClickPresenter {
                 subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             }
         }
-        cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
-        cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled);
+        if (cinema) {
+            TextView title = cardView.findViewById(R.id.title_text);
+            title.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context, R.font.manrope_medium));
+            title.setTextSize(14);
+            View image = cardView.findViewById(R.id.main_image_wrapper);
+            if (VERSION.SDK_INT >= 21) {
+                android.graphics.drawable.GradientDrawable rounded = new android.graphics.drawable.GradientDrawable();
+                rounded.setColor(android.graphics.Color.BLACK);
+                rounded.setCornerRadius(16 * context.getResources().getDisplayMetrics().density);
+                image.setBackground(rounded);
+                image.setClipToOutline(true);
+            }
+        }
+        cardView.setContentLinesNum(cinema ? 1 : isCardMultilineSubtitleEnabled ? 2 : 1);
+        cardView.enableTextAutoScroll(!cinema && isCardTextAutoScrollEnabled);
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
         cardView.setFocusable(true);
         cardView.setFocusableInTouchMode(true);
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
-        cardView.enableContent(isContentEnabled());
+        cardView.enableContent(isContentEnabled() && !(cinema && context instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity));
         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
@@ -175,6 +189,15 @@ public class VideoCardPresenter extends LongClickPresenter {
         );
         cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
                 ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
+
+        if (MainUIData.instance(context).isCinemaLayoutEnabled()) {
+            TextView badge = cardView.findViewById(R.id.extra_text_badge);
+            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            pill.setColor(0xCC000000);
+            pill.setCornerRadius(20 * context.getResources().getDisplayMetrics().density);
+            badge.setBackground(pill);
+            badge.setTextSize(12);
+        }
 
         if (mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
             cardView.setPreview(video);

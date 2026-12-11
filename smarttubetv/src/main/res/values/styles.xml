@@ -356,4 +356,86 @@
     <style name="Midnight.RowDescription" parent="Widget.Leanback.Row.Header.Description">
         <item name="android:textColor">@color/midnight_header_description</item>
     </style>
+    <style name="App.Theme.Cinema.Browse" parent="App.Theme.Midnight.Browse">
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="android:colorAccent">@color/cinema_accent</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/cinema_secondary</item>
+        <item name="android:windowBackground">@color/cinema_background</item>
+        <item name="shelfBackground">@color/cinema_background</item>
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+        <item name="cardDefaultTextColor">@color/cinema_title</item>
+        <item name="cardSelectedTextColor">@color/white</item>
+        <item name="cardDefaultSubtextColor">@color/cinema_secondary</item>
+        <item name="cardSelectedSubtextColor">@color/cinema_secondary</item>
+        <item name="cardSelectedOutline">@drawable/cinema_card_outline</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Cinema</item>
+        <item name="itemsVerticalGridStyle">@style/Cinema.Grid</item>
+        <item name="rowHorizontalGridStyle">@style/Cinema.Row</item>
+        <item name="rowHeaderStyle">@style/Cinema.RowHeader</item>
+        <item name="simpleCardSelectedBackground">@color/cinema_surface</item>
+        <item name="brandColor">@color/cinema_background</item>
+        <item name="brandAccentColor">@color/cinema_accent</item>
+        <item name="defaultSearchColor">@color/cinema_accent</item>
+        <item name="sidebarUnselectedAlpha">0.55</item>
+        <item name="browseRowsMarginStart">260dp</item>
+        <item name="browseRowsMarginTop">70dp</item>
+    </style>
+    <style name="App.Theme.Cinema.Player" parent="App.Theme.Midnight.Player">
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="android:colorAccent">@color/cinema_accent</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/cinema_secondary</item>
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+        <item name="cardDefaultTextColor">@color/cinema_title</item>
+        <item name="cardSelectedTextColor">@color/white</item>
+        <item name="cardDefaultSubtextColor">@color/cinema_secondary</item>
+        <item name="cardSelectedSubtextColor">@color/cinema_secondary</item>
+        <item name="cardSelectedOutline">@drawable/cinema_card_outline</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Cinema</item>
+        <item name="itemsVerticalGridStyle">@style/Cinema.Grid</item>
+        <item name="rowHorizontalGridStyle">@style/Cinema.Row</item>
+        <item name="rowHeaderStyle">@style/Cinema.RowHeader</item>
+        <item name="simpleCardSelectedBackground">@color/cinema_surface</item>
+        <item name="playbackProgressPrimaryColor">@color/cinema_accent</item>
+        <item name="playbackProgressSecondaryColor">@color/cinema_progress_secondary</item>
+        <item name="playbackControlsIconHighlightColor">@color/cinema_accent</item>
+        <item name="playerSuggestionsColor">#E60B0D12</item>
+    </style>
+    <style name="App.Theme.Cinema.Preferences" parent="App.Theme.Midnight.Preferences">
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="android:colorAccent">@color/cinema_accent</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/cinema_secondary</item>
+        <item name="android:windowBackground">@color/cinema_surface</item>
+        <item name="shelfBackground">@color/cinema_surface</item>
+    </style>
+    <style name="App.Theme.Cinema.GuidedStep" parent="App.Theme.Midnight.GuidedStep">
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="android:colorAccent">@color/cinema_accent</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/cinema_secondary</item>
+        <item name="android:windowBackground">@color/cinema_surface</item>
+        <item name="shelfBackground">@color/cinema_surface</item>
+    </style>
+    <style name="Cinema.Grid" parent="GridViewStyle">
+        <item name="android:horizontalSpacing">24dp</item>
+        <item name="android:verticalSpacing">24dp</item>
+    </style>
+    <style name="Cinema.Row" parent="RowViewStyle">
+        <item name="android:horizontalSpacing">24dp</item>
+    </style>
+    <style name="Cinema.RowHeader" parent="Midnight.RowHeader">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:fontFamily">@font/manrope_medium</item>
+        <item name="android:textColor">@color/cinema_muted</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+    <style name="ProgressBarHorizontal.Cinema" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_cinema</item>
+    </style>
 </resources>

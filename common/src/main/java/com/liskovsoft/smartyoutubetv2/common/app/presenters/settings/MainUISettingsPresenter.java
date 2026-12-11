@@ -48,6 +48,10 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     public void show() {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.cinema_layout), option -> {
+            mMainUIData.setCinemaLayoutEnabled(option.isSelected());
+            mRestartApp = true;
+        }, mMainUIData.isCinemaLayoutEnabled()));
         appendTopButtonsCategory(settingsPresenter);
         appendColorScheme(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {

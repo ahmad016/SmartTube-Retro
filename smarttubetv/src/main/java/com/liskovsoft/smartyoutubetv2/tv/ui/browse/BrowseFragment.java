@@ -56,6 +56,18 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
+    private CinemaBackdrop mCinema;
+
+    private boolean cinemaEnabled() {
+        return getContext() != null && com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(getContext()).isCinemaLayoutEnabled();
+    }
+
+    public void showCinemaVideo(Video video) {
+        if (mCinema != null) {
+            mCinema.show(video);
+            if (!isShowingHeaders()) refreshCinemaRailSelection();
+        }
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -79,6 +91,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setupUi();
 
         enableMainFragmentScaling(false);
+        if (cinemaEnabled()) setCollapsedHeadersWidth((int)(88 * getResources().getDisplayMetrics().density));
     }
 
     @Override
@@ -95,6 +108,19 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
         mProgressBarManager.setRootView((ViewGroup) root);
+        if (cinemaEnabled()) {
+            mCinema = new CinemaBackdrop((android.widget.FrameLayout) root);
+            mCinema.setRailExpanded(isShowingHeaders());
+            setBrowseTransitionListener(new BrowseTransitionListener() {
+                @Override public void onHeadersTransitionStart(boolean withHeaders) {
+                    if (mCinema != null) mCinema.setRailExpanded(withHeaders);
+                }
+
+                @Override public void onHeadersTransitionStop(boolean withHeaders) {
+                    if (!withHeaders) refreshCinemaRailSelection();
+                }
+            });
+        }
 
         return root;
     }
@@ -122,10 +148,34 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         return new ExtendedHeadersSupportFragment();
     }
 
+    private void refreshCinemaRailSelection() {
+        androidx.leanback.widget.VerticalGridView grid = getHeadersSupportFragment().getVerticalGridView();
+        if (grid == null) return;
+        grid.post(() -> {
+            for (int i = 0; i < grid.getChildCount(); i++) {
+                View child = grid.getChildAt(i);
+                android.widget.ImageView icon = child.findViewById(R.id.header_icon);
+                if (icon == null) continue;
+                boolean selected = grid.getChildAdapterPosition(child) == grid.getSelectedPosition();
+                child.setAlpha(selected ? 1 : 0.55f);
+                if (selected) icon.setColorFilter(0xFFFF6B4A);
+                else icon.clearColorFilter();
+                android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+                pill.setColor(selected ? 0x26FFFFFF : android.graphics.Color.TRANSPARENT);
+                pill.setCornerRadius(100 * getResources().getDisplayMetrics().density);
+                child.setBackground(pill);
+            }
+        });
+    }
+
     private void setupEventListeners() {
         getHeadersSupportFragment().setOnHeaderClickedListener(
                 (viewHolder, row) -> {
                     long headerId = row.getHeaderItem().getId();
+                    if (cinemaEnabled() && headerId == BrowsePresenter.CINEMA_SEARCH_SECTION) {
+                        SearchPresenter.instance(getContext()).startSearch(null);
+                        return;
+                    }
                     int newPosition = indexOf(headerId);
 
                     if (getHeadersSupportFragment().getSelectedPosition() != newPosition) {
@@ -143,16 +193,17 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 (viewHolder, row) -> {
                     long headerId = row.getHeaderItem().getId();
 
-                    mBrowsePresenter.onSectionLongPressed((int) headerId);
+                    if (headerId != BrowsePresenter.CINEMA_SEARCH_SECTION) mBrowsePresenter.onSectionLongPressed((int) headerId);
                 }
         );
 
-        setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
+        if (!cinemaEnabled()) setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
     }
 
     private void setupFragmentFactory() {
         mSectionFragmentFactory = new BrowseSectionFragmentFactory(
                 (row) -> {
+                    if (mCinema != null) mCinema.show(null);
                     focusOnContentIfNeeded();
                     mBrowsePresenter.onSectionFocused(getSelectedHeaderId());
                 }
@@ -441,6 +492,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
     @Override
     public void onDestroyView() {
+        if (mCinema != null) { mCinema.close(); mCinema = null; }
         mSectionFragmentFactory.cleanup();
 
         super.onDestroyView();
@@ -513,6 +565,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
 
+        if (cinemaEnabled()) { setBadgeDrawable(null); return; }
         SplashPresenter splashPresenter = SplashPresenter.instance(getContext());
 
         if (splashPresenter == null) {

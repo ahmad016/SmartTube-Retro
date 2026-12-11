@@ -61,7 +61,14 @@ public class UriBackgroundManager {
     }
 
     public void setBackgroundFrom(Video item) {
-        // Selectively change background picture
+        if (mActivity instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity &&
+                com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(mActivity).isCinemaLayoutEnabled()) {
+            androidx.fragment.app.Fragment fragment = ((com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity) mActivity)
+                    .getSupportFragmentManager().findFragmentById(R.id.main_frame);
+            if (fragment instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment) {
+                ((com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment) fragment).showCinemaVideo(item);
+            }
+        }
     }
 
     public void onStart() {
